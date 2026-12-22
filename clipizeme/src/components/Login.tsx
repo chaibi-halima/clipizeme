@@ -1,0 +1,36 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import { api, ApiError } from "./api.ts";
+import { Field } from "./ui.tsx";
+import Logo from "./Logo.tsx";
+
+export function Login() {
+  const [creating, setCreating] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true); setError("");
+    try {
+      await api(creating ? "/api/register" : "/api/login", "POST", { name: data.get("name"), password: data.get("password") });
+      location.assign("/");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "ClipizeMe ne répond pas. Vérifie qu’il est toujours lancé.");
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <header className="top"><div className="wrap"><Logo /><h1>Tes collabs, tes droits, ton argent</h1></div></header>
+      <main className="wrap"><section style={{ maxWidth: 420 }} className="stack">
+        <h2>{creating ? "Créer un compte" : "Se connecter"}</h2>
+        <form className="stack" method="post" onSubmit={submit}>
+          <Field label="Nom"><input name="name" autoComplete="username" required minLength={2} maxLength={60} /></Field>
+          <Field label="Mot de passe"><input name="password" type="password" autoComplete={creating ? "new-password" : "current-password"} required minLength={creating ? 8 : undefined} /></Field>
+          {error && <p className="danger" role="alert">{error}</p>}
+          <button className="button" disabled={busy}>{creating ? "Créer mon compte" : "Me connecter"}</button>
+          <button type="button" className="button ghost" onClick={() => { setCreating(!creating); setError(""); }}>{creating ? "J’ai déjà un compte" : "Créer un compte"}</button>
+        </form>
+      </section></main>
+    </>
+  );
+}
