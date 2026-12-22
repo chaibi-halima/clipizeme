@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { daysUntil, format } from "@/lib/dates.ts";
 import type { Post } from "@/lib/types.ts";
-import { PhotoSheet, photoUrl } from "./PostSheets.tsx";
+import { PhotoSheet, usePhoto } from "./PostSheets.tsx";
 import { useStore } from "./store.tsx";
 import { Tabs } from "./Tabs.tsx";
 import { Chips } from "./ui.tsx";
@@ -19,8 +19,12 @@ export function Feed() {
   return (
     <><Tabs /><section className="stack"><h2>Simulateur de feed</h2><Chips options={["Tout le feed", "À venir"]} value={view} onPick={setView} />
       {moving ? <div className="note row between"><span>Touche le contenu avec lequel échanger la place. Leurs dates seront échangées.</span><button className="button" onClick={() => setMoving(null)}>Annuler</button></div> : <p className="muted">Le plus récent est en haut à gauche. Touche une case pour ajouter une photo ou la déplacer.</p>}
-      <div className="feed" style={{ width: "100%" }}>{list.map((p) => <button key={p.id} className={moving === p.id ? "moving" : undefined} aria-label={`${p.title}, ${format(p.day)}`} style={p.photo ? { backgroundImage: `url(${photoUrl(p)})` } : undefined} onClick={() => tap(p)}>{!p.photo && p.title}<em>{format(p.day, { day: "numeric", month: "short" })}</em></button>)}</div>
+      <div className="feed" style={{ width: "100%" }}>{list.map((p) => <Tile key={p.id} post={p} moving={moving === p.id} onTap={() => tap(p)} />)}</div>
       {!list.length && <p className="muted">Aucun contenu Instagram à afficher.</p>}
     </section></>
   );
+}
+function Tile({ post, moving, onTap }: { post: Post; moving: boolean; onTap: () => void }) {
+  const photo = usePhoto(post);
+  return <button className={moving ? "moving" : undefined} aria-label={`${post.title}, ${format(post.day)}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined} onClick={onTap}>{!post.photo && post.title}<em>{format(post.day, { day: "numeric", month: "short" })}</em></button>;
 }

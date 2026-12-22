@@ -1,17 +1,22 @@
 "use client";
-import { useState, type FormEvent } from "react";
-import { api, ApiError } from "./api.ts";
+import { useEffect, useState, type FormEvent } from "react";
+import { api, ApiError, IN_APP, session } from "./api.ts";
 import { Field } from "./ui.tsx";
 import Logo from "./Logo.tsx";
 
 export function Login() {
   const [creating, setCreating] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  // Déjà connecté : direction l'accueil. Dans l'app, sans jeton, inutile de demander au serveur.
+  useEffect(() => {
+    if (!IN_APP || session.get()) api("/api/workspace", "GET").then(() => location.replace("/"), () => {});
+  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     setBusy(true); setError("");
     try {
-      await api(creating ? "/api/register" : "/api/login", "POST", { name: data.get("name"), password: data.get("password") });
+      const { token } = await api<{ token?: string }>(creating ? "/api/register" : "/api/login", "POST", { name: data.get("name"), password: data.get("password") });
+      session.set(token);
       location.assign("/");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "ClipizeMe ne répond pas. Vérifie qu’il est toujours lancé.");

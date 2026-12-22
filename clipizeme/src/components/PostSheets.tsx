@@ -1,9 +1,9 @@
 "use client";
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { format, inDays, weekday } from "@/lib/dates.ts";
 import { seriesDays } from "@/lib/domain.ts";
 import { FORMATS, PILLARS, PLATFORMS, STATUSES, type Platform, type Post } from "@/lib/types.ts";
-import { api } from "./api.ts";
+import { api, apiBlob, IN_APP } from "./api.ts";
 import { drop, patch, useStore } from "./store.tsx";
 import { Field, Options, reader, Sheet, useCopy } from "./ui.tsx";
 
@@ -77,9 +77,22 @@ async function shrink(file: File): Promise<Blob> {
   image.close();
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Image illisible"))), "image/jpeg", 0.8));
 }
-export const photoUrl = (p: Post) => `/api/photos/${p.id}?v=${p.photo}`;
+const photos = new Map<string, Promise<string>>();
+/** Adresse affichable de la photo. Sur le site, l'adresse de l'API (le cookie suffit) ; dans l'app, l'image est
+ *  téléchargée avec le jeton puis gardée en mémoire le temps de la session (une adresse par version de photo). */
+export function usePhoto(post: Post | undefined): string | undefined {
+  const path = post?.photo ? `/api/photos/${post.id}?v=${post.photo}` : undefined, [loaded, setLoaded] = useState<{ path: string; url: string }>();
+  useEffect(() => {
+    if (!IN_APP || !path) return;
+    let live = true, image = photos.get(path);
+    if (!image) { image = apiBlob(path).then((blob) => URL.createObjectURL(blob)); photos.set(path, image); image.catch(() => photos.delete(path)); }
+    image.then((url) => { if (live) setLoaded({ path, url }); }, () => {});
+    return () => { live = false; };
+  }, [path]);
+  return !IN_APP ? path : loaded && loaded.path === path ? loaded.url : undefined;
+}
 export function PhotoSheet({ id, onMove }: { id: string; onMove: () => void }) {
-  const { ws, commit, open, close, notify } = useStore(), post = ws.posts.find((p) => p.id === id);
+  const { ws, commit, open, close, notify } = useStore(), post = ws.posts.find((p) => p.id === id), photo = usePhoto(post);
   if (!post) return <Sheet title="Contenu supprimé"><p>Ce contenu n’existe plus.</p></Sheet>;
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -92,7 +105,7 @@ export function PhotoSheet({ id, onMove }: { id: string; onMove: () => void }) {
   return (
     <Sheet title={post.title}>
       <p className="muted">{STATUSES[post.status]} · {format(post.day)} · {post.format}</p>
-      {post.photo && <img className="preview" src={photoUrl(post)} alt="" />}
+      {photo && <img className="preview" src={photo} alt="" />}
       <Field label={post.photo ? "Changer la photo" : "Ajouter une photo"}><input type="file" accept="image/*" onChange={upload} /></Field>
       <div className="row"><button className="button" onClick={() => { onMove(); close(); }}>Déplacer dans la grille</button><button className="button ghost" onClick={() => open(<PostForm post={post} />)}>Ouvrir la fiche</button>
         {post.photo && <button className="button ghost" onClick={() => { commit(patch("posts", id, { photo: null }), "Photo retirée"); close(); }}>Retirer la photo</button>}</div>

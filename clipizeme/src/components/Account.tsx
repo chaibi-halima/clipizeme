@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useRef, type ChangeEvent } from "react";
 import { readExport } from "@/lib/legacy.ts";
 import { sampleWorkspace } from "@/lib/sample.ts";
-import { api } from "./api.ts";
+import { api, apiBlob, session } from "./api.ts";
 import { useStore } from "./store.tsx";
 import { firstName } from "./ui.tsx";
 
@@ -13,7 +13,15 @@ export function Account() {
   const empty = !ws.deals.length && !ws.rights.length && !ws.posts.length && !ws.ideas.length;
   async function logout() {
     if (!(await flush())) return notify("Tes dernières modifications ne sont pas encore enregistrées");
-    try { await api("/api/logout", "POST"); location.assign("/connexion"); } catch { notify("La déconnexion a échoué"); }
+    try { await api("/api/logout", "POST"); session.clear(); location.assign("/connexion"); } catch { notify("La déconnexion a échoué"); }
+  }
+  async function download() {
+    await flush();
+    try {
+      const url = URL.createObjectURL(await apiBlob("/api/export")), link = document.createElement("a");
+      link.href = url; link.download = "clipizeme-export.json"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch { notify("L’export a échoué"); }
   }
   async function restore(event: ChangeEvent<HTMLInputElement>) {
     const picked = event.target.files?.[0];
@@ -37,7 +45,7 @@ export function Account() {
 
       <h3>Mes données</h3>
       <ul className="list">
-        <li><a className="item" href="/api/export" download><span><b>Exporter mes données</b><span className="muted">Un fichier .json avec tout ton compte</span></span><span aria-hidden="true">›</span></a></li>
+        <li><button className="item" onClick={download}><span><b>Exporter mes données</b><span className="muted">Un fichier .json avec tout ton compte</span></span><span aria-hidden="true">›</span></button></li>
         {empty && <>
           <li><button className="item" onClick={() => file.current?.click()}><span><b>Importer un export</b><span className="muted">Depuis un fichier ClipizeMe (.json)</span></span><span aria-hidden="true">›</span></button>
             <input ref={file} type="file" accept="application/json,.json" onChange={restore} hidden /></li>
