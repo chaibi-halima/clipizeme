@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 4321",
     "build": "next build",
+    "build:mobile": "BUILD_TARGET=mobile next build",
     "start": "next start -H 127.0.0.1 -p 4321",
     "db": "node --env-file=.env scripts/migrate.ts",
     "types": "tsc --noEmit",

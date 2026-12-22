@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
-const config: NextConfig = {
+/**
+ * Deux builds à partir du même code :
+ * - serveur (npm run build) : le site + l'API + la base, comme avant ;
+ * - mobile (npm run build:mobile) : les pages seules, en fichiers statiques pour Capacitor.
+ *   Les routes API sont des fichiers .ts et les pages des .tsx : en ne gardant que .tsx, l'API est laissée de côté.
+ */
+const mobile = process.env.BUILD_TARGET === "mobile";
+if (mobile && !process.env.NEXT_PUBLIC_API_URL?.startsWith("https://") && !process.env.NEXT_PUBLIC_API_URL?.startsWith("http://"))
+  throw new Error("Build mobile : indique l'adresse du serveur, par exemple NEXT_PUBLIC_API_URL=https://clipizeme.fr npm run build:mobile");
+
+const server: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
   headers: async () => [
@@ -14,4 +25,15 @@ const config: NextConfig = {
     },
   ],
 };
-export default config;
+const app: NextConfig = {
+  output: "export",
+  distDir: "build-mobile", // séparé de .next : ne touche ni au serveur de dev ni au build serveur
+  pageExtensions: ["tsx"],
+  trailingSlash: true, // /connexion → /connexion/index.html, que la WebView trouve sans serveur
+};
+export default (phase: string): NextConfig => {
+  // Sur le site, NEXT_PUBLIC_API_URL ferait passer les pages en « mode app » (jeton au lieu du cookie).
+  if (phase === PHASE_PRODUCTION_BUILD && !mobile && process.env.NEXT_PUBLIC_API_URL)
+    throw new Error("NEXT_PUBLIC_API_URL ne sert qu'au build mobile : retire-la de l'environnement (ou de .env) pour npm run build.");
+  return mobile ? app : server;
+};

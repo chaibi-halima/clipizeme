@@ -16,13 +16,24 @@ Le script installe PostgreSQL si besoin, crée la base `clipizeme` avec un mot d
 
 Arrête d'abord l'ancienne version : elle utilise la même adresse.
 
+## App mobile (en préparation)
+
+Les pages peuvent aussi être construites en fichiers statiques, pour les embarquer dans une app mobile (Capacitor). Elles parlent alors au serveur en ligne avec un jeton, sans cookie.
+
+    NEXT_PUBLIC_API_URL=https://ton-serveur.fr npm run build:mobile   # → dossier build-mobile/
+
+- Les routes API sont des fichiers `.ts` et les pages des `.tsx` : le build mobile ne garde que les `.tsx`. Une nouvelle page doit donc être un `.tsx`.
+- Ne mets pas `NEXT_PUBLIC_API_URL` dans `.env` : `npm run build` refuse de construire le site avec.
+- Le serveur accepte les origines de l'app listées dans `APP_ORIGINS` (voir `.env.example`).
+- `scripts/test-mode-app.sh` lance une copie du projet en mode app, pour essayer dans le navigateur.
+
 ## Reprendre les données de la première version
 
 Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
 
 ## Organisation
 
-- `src/app` : pages et routes du serveur (`api`)
+- `src/app` : pages (`.tsx`) et routes du serveur (`api`, en `.ts`)
 - `src/components` : écrans React ; `store.tsx` garde les données et enregistre les changements
 - `src/lib` : règles métier (seuil de contrat, dépassements, lecture des messages), sans interface
 - `src/lib/server` : base de données, comptes, sessions
