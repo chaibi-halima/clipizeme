@@ -27,6 +27,16 @@ Les pages peuvent aussi être construites en fichiers statiques, pour les embarq
 - Le serveur accepte les origines de l'app listées dans `APP_ORIGINS` (voir `.env.example`).
 - `scripts/test-mode-app.sh` lance une copie du projet en mode app, pour essayer dans le navigateur.
 
+### Android (Capacitor 9)
+
+Il faut Node 24 (`/snap/bin/node`), Java 21 et le SDK Android (`~/Android/Sdk`, indiqué dans `android/local.properties`).
+
+    npm run android:local   # pages + projet Android, branchés sur npm run dev de l'ordinateur (10.0.2.2:4321 vu de l'émulateur)
+    NEXT_PUBLIC_API_URL=https://ton-serveur.fr npm run android   # version à publier
+    cd android && ./gradlew assembleDebug   # → android/app/build/outputs/apk/debug/app-debug.apk
+
+`android:local` autorise le http non chiffré (réglage de test). `npm run android` avec une adresse en https le retire : relance-le toujours avant de construire une version à publier ou de commiter `android/`.
+
 ## Reprendre les données de la première version
 
 Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
