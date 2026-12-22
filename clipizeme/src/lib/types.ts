@@ -20,9 +20,12 @@ export interface Right {
   id: string; title: string; brand: string; network: Network; startsOn: Day; endsOn: Day;
   lastSeenOn: Day | null; monthly: number; claimed: boolean;
 }
+/** Vidéo à publier : gérée par le serveur (/api/videos), jamais envoyée avec les autres changements. */
+export interface Video { name: string; type: string; size: number; version: number }
 export interface Post {
   id: string; title: string; platform: Platform; format: string; pillar: string; status: number;
   day: Day; time: string; script: string; caption: string; seriesId: string | null; photo: number | null;
+  video: Video | null;
 }
 export interface Idea { id: string; title: string; pillar: string; platform: Platform }
 export interface Goal { id: Platform; target: number; byOn: Day }

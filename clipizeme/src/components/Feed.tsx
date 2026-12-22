@@ -26,5 +26,5 @@ export function Feed() {
 }
 function Tile({ post, moving, onTap }: { post: Post; moving: boolean; onTap: () => void }) {
   const photo = usePhoto(post);
-  return <button className={moving ? "moving" : undefined} aria-label={`${post.title}, ${format(post.day)}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined} onClick={onTap}>{!post.photo && post.title}<em>{format(post.day, { day: "numeric", month: "short" })}</em></button>;
+  return <button className={moving ? "moving" : undefined} aria-label={`${post.title}, ${format(post.day)}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined} onClick={onTap}>{!post.photo && post.title}{post.video && <b className="play" aria-label="Vidéo prête">▶</b>}<em>{format(post.day, { day: "numeric", month: "short" })}</em></button>;
 }

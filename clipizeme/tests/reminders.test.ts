@@ -6,7 +6,7 @@ import type { Deal, Post, Workspace } from "../src/lib/types.ts";
 
 const now = new Date(2027, 0, 10, 12, 0);
 const deal = (over: Partial<Deal>): Deal => ({ id: "d1", brand: "Maison Orsel", stage: 2, cash: 900, gift: 0, signed: true, dueOn: null, usage: "", label: "", items: [], ...over });
-const post = (over: Partial<Post>): Post => ({ id: "p1", title: "Tenue du jour", platform: "TikTok", format: "Vidéo", pillar: "Style de vie", status: 0, day: "2027-01-12", time: "18:00", script: "", caption: "", seriesId: null, photo: null, ...over });
+const post = (over: Partial<Post>): Post => ({ id: "p1", title: "Tenue du jour", platform: "TikTok", format: "Vidéo", pillar: "Style de vie", status: 0, day: "2027-01-12", time: "18:00", script: "", caption: "", seriesId: null, photo: null, video: null, ...over });
 const ws = (over: Partial<Workspace>): Workspace => ({ ...sampleWorkspace(), deals: [], posts: [], ...over });
 
 test("livrable : rappel la veille à 9 h, seulement pour une collab signée ou en production", () => {

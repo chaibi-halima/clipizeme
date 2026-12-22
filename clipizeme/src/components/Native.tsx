@@ -2,9 +2,9 @@
 import { useEffect, useRef } from "react";
 import { IN_APP } from "./api.ts";
 import { DealSheet } from "./DealSheets.tsx";
-import { listenApp, listenReminderTaps, minimizeApp, scheduleReminders } from "./native.ts";
+import { listenApp, listenReminderTaps, minimizeApp, pendingVideo, resumeCapturedVideo, scheduleReminders } from "./native.ts";
 import { PostForm } from "./PostSheets.tsx";
-import { useStore } from "./store.tsx";
+import { patch, useStore } from "./store.tsx";
 
 /** Liens avec le téléphone : enregistrement en quittant, bouton retour, rappels. N'affiche rien. */
 export function Native() {
@@ -40,6 +40,16 @@ export function Native() {
       if (post) open(<PostForm post={post} />); else notify("Ce contenu n’existe plus");
     }).then((remove) => { if (gone) remove(); else stop = remove; });
     return () => { gone = true; stop?.(); };
+  }, []);
+
+  // Une vidéo filmée n'a pas fini d'être envoyée (app arrêtée par Android pendant le tournage ou l'envoi) : on termine.
+  useEffect(() => {
+    if (!IN_APP) return;
+    const { ws, notify } = latest.current, waiting = pendingVideo();
+    if (waiting && ws.posts.some((p) => p.id === waiting.postId)) notify("Envoi de la vidéo filmée…");
+    resumeCapturedVideo((id) => ws.posts.some((p) => p.id === id)).then((done) => {
+      if (done?.video) latest.current.commit(patch("posts", done.postId, { video: done.video }), "Vidéo filmée enregistrée");
+    }, (error) => notify(`Vidéo filmée non envoyée : ${(error as Error).message}. Nouvel essai au prochain démarrage.`));
   }, []);
 
   // Reprogramme les rappels quand les données changent (regroupé pour ne pas le faire à chaque frappe).

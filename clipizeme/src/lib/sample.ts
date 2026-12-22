@@ -11,7 +11,7 @@ export function sampleWorkspace(): Workspace {
   const right = (title: string, brand: string, network: Right["network"], start: number, end: number, seen: number | null, monthly: number): Right =>
     ({ id: id(), title, brand, network, startsOn: inDays(start), endsOn: inDays(end), lastSeenOn: seen === null ? null : inDays(seen), monthly, claimed: false });
   const post = (title: string, platform: Platform, format: string, status: number, day: number, pillar: string): Post =>
-    ({ id: id(), title, platform, format, status, day: inDays(day), pillar, time: "18:00", script: "", caption: "", seriesId: null, photo: null });
+    ({ id: id(), title, platform, format, status, day: inDays(day), pillar, time: "18:00", script: "", caption: "", seriesId: null, photo: null, video: null });
   const reading = (platform: Platform, n: number, followers: number): Reading => { const day: Day = inDays(n); return { id: `${platform}:${day}`, platform, day, followers }; };
   return {
     deals: [

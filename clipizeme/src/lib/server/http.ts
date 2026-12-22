@@ -13,7 +13,7 @@ function allowApp(request: Request, response: Response): Response {
   const origin = request.headers.get("origin");
   if (origin && source(request.headers) === "app") {
     response.headers.set("Access-Control-Allow-Origin", origin);
-    response.headers.set("Access-Control-Expose-Headers", "Content-Disposition");
+    response.headers.set("Access-Control-Expose-Headers", "Content-Disposition, Content-Range, Content-Length");
   }
   response.headers.append("Vary", "Origin");
   return response;
@@ -22,8 +22,8 @@ function allowApp(request: Request, response: Response): Response {
 export function preflight(request: Request): Response {
   if (source(request.headers) !== "app") return new Response(null, { status: 403 });
   return allowApp(request, new Response(null, { status: 204, headers: {
-    "Access-Control-Allow-Methods": "GET, POST, PUT",
-    "Access-Control-Allow-Headers": `Content-Type, Authorization, ${CLIENT_HEADER}`,
+    "Access-Control-Allow-Methods": "GET, HEAD, POST, PUT, DELETE",
+    "Access-Control-Allow-Headers": `Content-Type, Authorization, ${CLIENT_HEADER}, X-Video-Offset, X-Video-Size, X-Video-Type, X-Video-Name`,
     "Access-Control-Max-Age": "600",
   } }));
 }

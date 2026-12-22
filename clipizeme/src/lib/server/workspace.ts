@@ -20,7 +20,9 @@ export async function loadWorkspace(userId: string): Promise<Workspace> {
     rows<Workspace["deals"][number]>(`SELECT id, brand, stage, cash_cents/100.0::float8 AS cash, gift_cents/100.0::float8 AS gift, signed, due_on AS "dueOn", usage_terms AS usage, label FROM deals WHERE user_id=$1 ORDER BY created_at, id`),
     rows<Deliverable & { dealId: string }>(`SELECT deal_id AS "dealId", kind, due_on AS "dueOn", done FROM deliverables WHERE user_id=$1 ORDER BY position`),
     rows<Workspace["rights"][number]>(`SELECT id, title, brand, network, starts_on AS "startsOn", ends_on AS "endsOn", last_seen_on AS "lastSeenOn", monthly_cents/100.0::float8 AS monthly, claimed FROM rights WHERE user_id=$1 ORDER BY created_at, id`),
-    rows<Workspace["posts"][number]>(`SELECT id, title, platform, format, pillar, status, post_on AS day, post_time AS time, script, caption, series_id AS "seriesId", photo FROM posts WHERE user_id=$1 ORDER BY post_on, created_at, id`),
+    rows<Workspace["posts"][number]>(`SELECT p.id, title, platform, format, pillar, status, post_on AS day, post_time AS time, script, caption, series_id AS "seriesId", photo,
+      CASE WHEN v.post_id IS NULL THEN NULL ELSE json_build_object('name', v.name, 'type', v.type, 'size', v.size, 'version', v.version) END AS video
+      FROM posts p LEFT JOIN videos v ON v.user_id=p.user_id AND v.post_id=p.id WHERE p.user_id=$1 ORDER BY post_on, p.created_at, p.id`),
     rows<Workspace["ideas"][number]>(`SELECT id, title, pillar, platform FROM ideas WHERE user_id=$1 ORDER BY created_at DESC, id`),
     rows<Workspace["goals"][number]>(`SELECT id, target, by_on AS "byOn" FROM goals WHERE user_id=$1`),
     rows<Workspace["readings"][number]>(`SELECT id, platform, read_on AS day, followers FROM readings WHERE user_id=$1 ORDER BY read_on`),
