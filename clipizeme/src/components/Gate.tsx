@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Workspace } from "@/lib/types.ts";
 import { api, ApiError } from "./api.ts";
+import { Native } from "./Native.tsx";
 import { Shell } from "./Shell.tsx";
 import { StoreProvider } from "./store.tsx";
 
@@ -27,5 +28,5 @@ export function Gate({ children }: { children: ReactNode }) {
     </main>
   );
   if (!account) return <p className="wrap" style={{ paddingBlock: 40 }}>Ouverture de ClipizeMe…</p>;
-  return <StoreProvider name={account.name} initial={account.workspace}><Shell>{children}</Shell></StoreProvider>;
+  return <StoreProvider name={account.name} initial={account.workspace}><Native /><Shell>{children}</Shell></StoreProvider>;
 }

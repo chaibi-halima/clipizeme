@@ -93,9 +93,11 @@ export function usePhoto(post: Post | undefined): string | undefined {
 }
 export function PhotoSheet({ id, onMove }: { id: string; onMove: () => void }) {
   const { ws, commit, open, close, notify } = useStore(), post = ws.posts.find((p) => p.id === id), photo = usePhoto(post);
+  const camera = useRef<HTMLInputElement>(null), gallery = useRef<HTMLInputElement>(null);
   if (!post) return <Sheet title="Contenu supprimé"><p>Ce contenu n’existe plus.</p></Sheet>;
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = ""; // pour pouvoir reprendre la même image
     if (!file) return;
     let blob: Blob;
     try { blob = await shrink(file); } catch { return notify("Cette image ne peut pas être lue. Essaie en JPEG ou PNG."); }
@@ -106,7 +108,13 @@ export function PhotoSheet({ id, onMove }: { id: string; onMove: () => void }) {
     <Sheet title={post.title}>
       <p className="muted">{STATUSES[post.status]} · {format(post.day)} · {post.format}</p>
       {photo && <img className="preview" src={photo} alt="" />}
-      <Field label={post.photo ? "Changer la photo" : "Ajouter une photo"}><input type="file" accept="image/*" onChange={upload} /></Field>
+      {/* Avec capture : l'appareil photo s'ouvre directement ; sans : la galerie. Sur ordinateur, les deux ouvrent les fichiers. */}
+      <div className="row">
+        <button className="button" onClick={() => camera.current?.click()}>{post.photo ? "Reprendre une photo" : "Prendre une photo"}</button>
+        <button className="button ghost" onClick={() => gallery.current?.click()}>Choisir une image</button>
+        <input ref={camera} type="file" accept="image/*" capture="environment" onChange={upload} hidden />
+        <input ref={gallery} type="file" accept="image/*" onChange={upload} hidden />
+      </div>
       <div className="row"><button className="button" onClick={() => { onMove(); close(); }}>Déplacer dans la grille</button><button className="button ghost" onClick={() => open(<PostForm post={post} />)}>Ouvrir la fiche</button>
         {post.photo && <button className="button ghost" onClick={() => { commit(patch("posts", id, { photo: null }), "Photo retirée"); close(); }}>Retirer la photo</button>}</div>
     </Sheet>

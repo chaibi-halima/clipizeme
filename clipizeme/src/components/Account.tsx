@@ -1,15 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useRef, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { readExport } from "@/lib/legacy.ts";
 import { sampleWorkspace } from "@/lib/sample.ts";
-import { api, apiBlob, session } from "./api.ts";
+import { api, apiBlob, IN_APP, session } from "./api.ts";
+import { disableReminders, enableReminders, remindersOn, shareFile } from "./native.ts";
 import { useStore } from "./store.tsx";
 import { firstName } from "./ui.tsx";
 
 /** Onglet « Compte » : profil, export, import et déconnexion. */
 export function Account() {
   const { ws, name, commit, flush, notify } = useStore(), router = useRouter(), file = useRef<HTMLInputElement>(null);
+  const [reminding, setReminding] = useState(remindersOn);
   const empty = !ws.deals.length && !ws.rights.length && !ws.posts.length && !ws.ideas.length;
   async function logout() {
     if (!(await flush())) return notify("Tes dernières modifications ne sont pas encore enregistrées");
@@ -18,10 +20,19 @@ export function Account() {
   async function download() {
     await flush();
     try {
-      const url = URL.createObjectURL(await apiBlob("/api/export")), link = document.createElement("a");
+      const blob = await apiBlob("/api/export");
+      if (IN_APP) return await shareFile("clipizeme-export.json", await blob.text());
+      const url = URL.createObjectURL(blob), link = document.createElement("a");
       link.href = url; link.download = "clipizeme-export.json"; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch { notify("L’export a échoué"); }
+  }
+  async function toggleReminders() {
+    try {
+      if (reminding) { await disableReminders(); setReminding(false); return notify("Rappels désactivés"); }
+      if (!(await enableReminders(ws))) return notify("Autorise les notifications de ClipizeMe dans les réglages du téléphone");
+      setReminding(true); notify("Rappels activés");
+    } catch { notify("Les rappels n’ont pas pu être modifiés"); }
   }
   async function restore(event: ChangeEvent<HTMLInputElement>) {
     const picked = event.target.files?.[0];
@@ -52,6 +63,10 @@ export function Account() {
           <li><button className="item" onClick={() => { commit(sampleWorkspace, "Exemple chargé"); router.push("/"); }}><span><b>Découvrir avec un exemple</b><span className="muted">Remplit ton compte avec des collabs fictives</span></span><span aria-hidden="true">›</span></button></li>
         </>}
       </ul>
+      {IN_APP && <>
+        <h3>Sur ce téléphone</h3>
+        <ul className="list"><li><button className="item" onClick={toggleReminders} aria-pressed={reminding}><span><b>Rappels</b><span className="muted">La veille d’un livrable à 9 h, et 30 min avant chaque publication</span></span><span className="end">{reminding ? "Activés" : "Désactivés"}</span></button></li></ul>
+      </>}
       {!empty && <p className="muted">L’import d’un fichier se fait depuis un compte vide, pour ne rien écraser.</p>}
 
       <ul className="list"><li><button className="item danger" onClick={logout}><b>Me déconnecter</b></button></li></ul>

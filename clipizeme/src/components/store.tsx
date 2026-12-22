@@ -48,8 +48,9 @@ export function StoreProvider({ name, initial, children }: { name: string; initi
           saved.current = target;
         } catch (error) {
           const status = error instanceof ApiError ? error.status : 0;
-          setSync(status === 401 ? "Session terminée : recharge la page et reconnecte-toi." : status === 400 ? `Non enregistré : ${(error as Error).message}` : "Non enregistré. Nouvel essai en cours…");
-          if (status !== 401 && status !== 400) timer.current = setTimeout(() => void flush(), 4000);
+          if (status === 401) { location.assign("/connexion"); return false; } // session expirée : rien ne peut plus être enregistré
+          setSync(status === 400 ? `Non enregistré : ${(error as Error).message}` : "Non enregistré. Nouvel essai en cours…");
+          if (status !== 400) timer.current = setTimeout(() => void flush(), 4000);
           return false;
         }
       }
