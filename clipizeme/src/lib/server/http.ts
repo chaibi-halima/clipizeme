@@ -1,5 +1,6 @@
 import { ZodError } from "zod";
-import { currentUser } from "./auth.ts";
+import { CLIENT_HEADER, currentUser } from "./auth.ts";
+import { source } from "./origins.ts";
 
 export class HttpError extends Error {
   status: number;
@@ -7,19 +8,37 @@ export class HttpError extends Error {
 }
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
 
-/** Refuse les écritures venues d'un autre site, et transforme les erreurs en réponses claires. */
+/** Pour l'app mobile : autorise sa propre origine à lire la réponse (CORS). Jamais de cookies entre origines. */
+function allowApp(request: Request, response: Response): Response {
+  const origin = request.headers.get("origin");
+  if (origin && source(request.headers) === "app") {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Access-Control-Expose-Headers", "Content-Disposition");
+  }
+  response.headers.append("Vary", "Origin");
+  return response;
+}
+/** Réponse aux vérifications (OPTIONS) que le navigateur de l'app envoie avant ses requêtes. */
+export function preflight(request: Request): Response {
+  if (source(request.headers) !== "app") return new Response(null, { status: 403 });
+  return allowApp(request, new Response(null, { status: 204, headers: {
+    "Access-Control-Allow-Methods": "GET, POST, PUT",
+    "Access-Control-Allow-Headers": `Content-Type, Authorization, ${CLIENT_HEADER}`,
+    "Access-Control-Max-Age": "600",
+  } }));
+}
+/** Refuse les écritures venues d'un autre site (sauf l'app mobile), et transforme les erreurs en réponses claires. */
 export function route<C>(work: (request: Request, context: C) => Promise<Response>) {
   return async (request: Request, context: C): Promise<Response> => {
     try {
-      const origin = request.headers.get("origin");
-      if (request.method !== "GET" && origin && URL.parse(origin)?.host !== request.headers.get("host")) return fail(403, "Origine refusée");
-      return await work(request, context);
+      if (request.method !== "GET" && source(request.headers) === "foreign") return fail(403, "Origine refusée");
+      return allowApp(request, await work(request, context));
     } catch (error) {
-      if (error instanceof HttpError) return fail(error.status, error.message);
-      if (error instanceof ZodError) return fail(400, error.issues[0]?.message ?? "Données invalides");
-      if (error instanceof SyntaxError) return fail(400, "Données illisibles");
+      if (error instanceof HttpError) return allowApp(request, fail(error.status, error.message));
+      if (error instanceof ZodError) return allowApp(request, fail(400, error.issues[0]?.message ?? "Données invalides"));
+      if (error instanceof SyntaxError) return allowApp(request, fail(400, "Données illisibles"));
       console.error(error);
-      return fail(500, "Erreur du serveur");
+      return allowApp(request, fail(500, "Erreur du serveur"));
     }
   };
 }

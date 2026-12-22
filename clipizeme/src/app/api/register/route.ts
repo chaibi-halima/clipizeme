@@ -1,5 +1,5 @@
 import { hashPassword, openSession } from "@/lib/server/auth.ts";
-import { fail, readJson, route } from "@/lib/server/http.ts";
+import { fail, preflight, readJson, route } from "@/lib/server/http.ts";
 import { transaction } from "@/lib/server/db.ts";
 import { credentials } from "@/lib/validate.ts";
 import { defaultRates } from "@/lib/sample.ts";
@@ -13,6 +13,6 @@ export const POST = route(async (request) => {
     return rows[0]?.id;
   });
   if (!id) return fail(409, "Ce nom est déjà pris");
-  await openSession(id);
-  return Response.json({ ok: true }, { status: 201 });
+  return Response.json({ ok: true, ...(await openSession(id)) }, { status: 201 });
 });
+export const OPTIONS = preflight;

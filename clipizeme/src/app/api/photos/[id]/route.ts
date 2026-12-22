@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fail, readBody, requireUser, route } from "@/lib/server/http.ts";
+import { fail, preflight, readBody, requireUser, route } from "@/lib/server/http.ts";
 import { pool } from "@/lib/server/db.ts";
 
 type Context = { params: Promise<{ id: string }> };
@@ -16,3 +16,4 @@ export const PUT = route(async (request, { params }: Context) => {
   await pool.query("INSERT INTO photos VALUES ($1, $2, $3) ON CONFLICT (user_id, post_id) DO UPDATE SET data=excluded.data", [user.id, id, data]);
   return Response.json({ photo: Math.floor(Date.now() / 1000) });
 });
+export const OPTIONS = preflight;

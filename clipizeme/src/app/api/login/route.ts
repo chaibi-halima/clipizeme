@@ -1,5 +1,5 @@
 import { checkPassword, openSession } from "@/lib/server/auth.ts";
-import { fail, readJson, route } from "@/lib/server/http.ts";
+import { fail, preflight, readJson, route } from "@/lib/server/http.ts";
 import { pool } from "@/lib/server/db.ts";
 import { z } from "zod";
 
@@ -18,6 +18,6 @@ export const POST = route(async (request) => {
     return fail(401, "Nom ou mot de passe incorrect");
   }
   attempts.delete(key);
-  await openSession(user.id);
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, ...(await openSession(user.id)) });
 });
+export const OPTIONS = preflight;
