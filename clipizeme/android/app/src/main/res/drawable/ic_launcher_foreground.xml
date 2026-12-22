@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo ClipizeMe (même dessin que src/app/icon.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="23.03" android:translateY="28.28" android:scaleX="1.75" android:scaleY="1.75">
+        <path android:pathData="M24.43,8.93A11,11 0,1 0,24.43 23.07A2.75,2.75 0,0 0,20.21 19.54A5.5,5.5 0,1 1,20.21 12.46" android:strokeColor="#FFC9DA" android:strokeWidth="2.8" android:strokeLineCap="round" />
+        <path android:pathData="M27.5,1q0.7,3.6 4.3,4.3 -3.6,0.7 -4.3,4.3 -0.7,-3.6 -4.3,-4.3 3.6,-0.7 4.3,-4.3Z" android:fillColor="#FFE4C4" />
+    </group>
+</vector>
