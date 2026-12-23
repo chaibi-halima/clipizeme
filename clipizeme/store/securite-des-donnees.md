@@ -47,9 +47,8 @@ Pour chaque type : collecté **oui**, partagé **non**, traité de façon éphé
 
 ## 4. À savoir avant d'envoyer
 
-- **Polices Google Fonts** : l'app charge ses polices depuis les serveurs de Google, qui voient l'adresse IP du téléphone.
-  Ce n'est pas une donnée que ClipizeMe collecte (rien n'est à cocher), mais c'est dit dans `/confidentialite`.
-  Pour supprimer complètement cet échange, on peut embarquer les polices dans l'app (à faire avant la publication si tu le souhaites).
+- **Aucun service tiers** : ni statistiques, ni publicité, ni suivi des plantages, et les polices sont embarquées dans l'app
+  (`next/font`, téléchargées à la construction) : le téléphone ne contacte que le serveur ClipizeMe.
 - **Public cible** (autre questionnaire, « Public cible et contenu ») : la page de confidentialité indique 15 ans et plus.
   Choisis des tranches d'âge à partir de 16 ans (16-17 ans, 18 ans et plus) pour rester hors du programme « Familles » ;
   si tu choisis ces tranches, passe aussi la page à « 16 ans et plus » pour que les deux disent la même chose.

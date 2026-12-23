@@ -6,8 +6,8 @@
   --navy: #1e2a4a; --dark: #131b30; --pink: #ffc9da; --rose: #d64b7d; --bisque: #ffe4c4;
 }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Instrument Sans", system-ui, sans-serif; overflow-x: clip; padding-bottom: 88px; }
-h1, h2, h3, .figure { font-family: "Familjen Grotesk", system-ui, sans-serif; line-height: 1.1; margin: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-text), system-ui, sans-serif; overflow-x: clip; padding-bottom: 88px; }
+h1, h2, h3, .figure { font-family: var(--font-titles), system-ui, sans-serif; line-height: 1.1; margin: 0; }
 h2 { font-size: 25px; } h3 { font-size: 18px; } p { margin: 0; }
 h2::first-letter { text-transform: uppercase; }
 button, input, textarea, select { font: inherit; color: inherit; } button { cursor: pointer; }
@@ -26,7 +26,7 @@ label { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
 .columns { display: grid; gap: 30px; } @media (min-width: 820px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .top { background: var(--navy); color: #fff; padding-block: 16px 26px; } .top .muted { color: var(--pink); }
-.logo { display: inline-flex; align-items: center; gap: 9px; font: 700 24px "Familjen Grotesk", sans-serif; letter-spacing: -.02em; }
+.logo { display: inline-flex; align-items: center; gap: 9px; font: 700 24px var(--font-titles), sans-serif; letter-spacing: -.02em; }
 .logo svg { flex: none; } .logo em { font-style: normal; color: var(--pink); }
 .link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--pink); font-size: 14px; text-decoration: underline; }
 .top h1 { font-size: clamp(28px, 6vw, 40px); margin-top: 14px; }
@@ -91,7 +91,7 @@ dialog .toast { position: sticky; left: auto; bottom: -14px; transform: none; ma
 .search { margin-top: 12px; }
 .account { display: grid; gap: 14px; max-width: 620px; } .account h3 { margin-top: 12px; } .account .list { margin: 0; }
 .profile { display: flex; gap: 14px; align-items: center; }
-.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: var(--dark); font: 700 28px "Familjen Grotesk", sans-serif; }
+.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--pink); color: var(--dark); font: 700 28px var(--font-titles), sans-serif; }
 .item.danger { color: var(--danger); justify-content: center; }
 .me { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
 .me .avatar { width: 32px; height: 32px; font-size: 15px; }

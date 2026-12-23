@@ -26,7 +26,7 @@ export default function Page() {
           <li><b>Tes photos et vidéos</b> : celles que tu ajoutes à un contenu, en les choisissant dans ta galerie ou en les filmant.</li>
           <li><b>Ta session</b> : un jeton de connexion, valable 30 jours, pour ne pas te redemander ton mot de passe. Le serveur n’en garde qu’une empreinte.</li>
         </ul>
-        <p>ClipizeMe ne demande ni ton adresse e-mail, ni ton téléphone, ni ta position, ni tes contacts. Il n’y a ni publicité, ni mesure d’audience, ni traceur. Tes données ne sont ni vendues, ni louées, ni utilisées pour autre chose que faire marcher l’app.</p>
+        <p>ClipizeMe ne demande ni ton adresse e-mail, ni ton téléphone, ni ta position, ni tes contacts. Il n’y a ni publicité, ni mesure d’audience, ni traceur, et l’app ne contacte aucun service tiers : même ses polices de caractères sont embarquées. Tes données ne sont ni vendues, ni louées, ni utilisées pour autre chose que faire marcher l’app.</p>
 
         <h2>Pourquoi</h2>
         <p>Uniquement pour te rendre le service : afficher, calculer et garder ce que tu as saisi, d’un appareil à l’autre. C’est la base légale de ce traitement : l’exécution du service que tu utilises (article 6.1.b du RGPD).</p>
@@ -41,7 +41,6 @@ export default function Page() {
         <h2>Avec qui elles sont partagées</h2>
         <ul>
           <li><b>Personne d’autre que toi</b> n’a accès à ton compte. L’hébergeur du serveur stocke les données pour le compte de ClipizeMe, sans les exploiter.</li>
-          <li><b>Polices de caractères</b> : l’app charge ses polices depuis Google Fonts. Ton appareil contacte alors les serveurs de Google, qui voient son adresse IP, comme pour tout site qui utilise ces polices.</li>
           <li><b>Quand tu partages</b> une vidéo ou ton export vers une autre app (TikTok, Instagram, messagerie…), c’est toi qui choisis, et ce que tu envoies suit alors les règles de cette app.</li>
         </ul>
 
