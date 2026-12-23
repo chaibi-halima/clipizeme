@@ -5,3 +5,6 @@ next-env.d.ts
 *.tsbuildinfo
 build-mobile
 /videos
+
+# Config de test HTTP en clair, créée par `npx cap sync android` quand NEXT_PUBLIC_API_URL est en http://
+android/app/src/main/res/xml/network_security_config.xml
