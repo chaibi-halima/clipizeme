@@ -39,7 +39,8 @@ services:
     environment:
       # La base est jointe par le réseau interne de Docker (nom « db », port 5432 du conteneur).
       DATABASE_URL: postgres://clipizeme:${POSTGRES_PASSWORD}@db:5432/clipizeme
-      COOKIE_SECURE: ${COOKIE_SECURE:-false} # true dès que l'app est servie en https
+      # Vide : cookie réservé au https (production). COOKIE_SECURE=false dans .env pour tester en http sur l'ordinateur.
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
       APP_ORIGINS: ${APP_ORIGINS:-capacitor://localhost,https://localhost}
       VIDEO_SECRET: ${VIDEO_SECRET:-}
     ports:

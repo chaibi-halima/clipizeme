@@ -197,9 +197,19 @@ Pour restaurer : arrête l'app, vide la base, charge une copie, puis remets les 
     gunzip -c ~/Documents/sauvegardes/clipizeme-AAAA-MM-JJ-HHMM.sql.gz | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 --single-transaction -U clipizeme
     rsync -a ~/Documents/sauvegardes/videos/ videos/
 
+## Limites contre les abus
+
+- **Connexion** : 8 échecs par compte et 30 par adresse en 10 minutes, puis attente. Au plus 4 vérifications de mot de passe en même temps (32 en attente, au-delà : « serveur occupé »).
+- **Inscription** : 5 comptes par heure et par adresse, 50 par heure en tout.
+- **Suppression du compte** : 5 mauvais mots de passe en 10 minutes.
+- **Place par compte** : 2 Go de vidéos (500 Mo par vidéo) et 200 Mo de photos (3 Mo par photo).
+- **Nettoyage** : une photo retirée, et les photos et vidéos d'un contenu supprimé, sont effacées un jour plus tard (le temps d'annuler).
+
+Réglages dans `src/app/api/login/route.ts`, `register/route.ts`, `src/lib/server/photos.ts` et `videos.ts`.
+
 ## Avant une mise en ligne
 
-HTTPS avec `COOKIE_SECURE=true`, limite des essais de connexion partagée entre serveurs, récupération du mot de passe par e-mail, sauvegardes automatiques et relecture de sécurité. Ne partage jamais le fichier `.env`.
+HTTPS : en production, le cookie de session est réservé au https par défaut (ne mets pas `COOKIE_SECURE=false` sur le serveur). Un proxy devant l'app (Caddy, Nginx) qui transmet l'en-tête `Host` d'origine et **ajoute** l'adresse du client à `X-Forwarded-For` : les limites par adresse en dépendent. Limite des essais de connexion partagée entre serveurs, récupération du mot de passe par e-mail, sauvegardes automatiques et relecture de sécurité. Ne partage jamais le fichier `.env`.
 
 Déjà en place : suppression du compte (Mon compte › Supprimer mon compte, avec toutes les données et les vidéos) et page publique des règles de confidentialité (`/confidentialite`). Dans `src/app/confidentialite/page.tsx`, remplace d'abord les trois mentions entre crochets : nom de l'éditeur, e-mail de contact, hébergeur et pays.
 

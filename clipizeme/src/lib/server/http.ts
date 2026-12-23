@@ -1,11 +1,10 @@
 import { ZodError } from "zod";
 import { CLIENT_HEADER, currentUser } from "./auth.ts";
 import { source } from "./origins.ts";
+import { HttpError } from "./errors.ts";
 
-export class HttpError extends Error {
-  status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
-}
+export { HttpError };
+
 export const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 /** Pour l'app mobile : autorise sa propre origine à lire la réponse (CORS). Jamais de cookies entre origines. */

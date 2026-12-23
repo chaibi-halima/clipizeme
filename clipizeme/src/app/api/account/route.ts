@@ -1,11 +1,12 @@
 import { checkPassword, closeSession } from "@/lib/server/auth.ts";
 import { pool } from "@/lib/server/db.ts";
 import { fail, preflight, readJson, requireUser, route } from "@/lib/server/http.ts";
+import { Limiter } from "@/lib/server/limits.ts";
 import { removeAllVideos } from "@/lib/server/videos.ts";
 import { z } from "zod";
 
 const input = z.object({ password: z.string().max(200) });
-const WINDOW = 10 * 60_000, attempts = new Map<string, { n: number; since: number }>();
+const attempts = new Limiter(5, 10 * 60_000); // mauvais mots de passe par compte
 
 /**
  * Supprime le compte et tout ce qu'il contient, après confirmation par le mot de passe.
@@ -15,15 +16,13 @@ const WINDOW = 10 * 60_000, attempts = new Map<string, { n: number; since: numbe
  */
 export const DELETE = route(async (request) => {
   const user = await requireUser(), { password } = input.parse(await readJson(request, 10_000));
-  const seen = attempts.get(user.id), recent = seen && Date.now() - seen.since < WINDOW ? seen : undefined;
-  if (recent && recent.n >= 5) return fail(429, "Trop d’essais. Réessaie dans 10 minutes.");
+  if (attempts.blocked(user.id)) return fail(429, "Trop d’essais. Réessaie dans 10 minutes.");
   const { rows } = await pool.query<{ pass_hash: string }>("SELECT pass_hash FROM users WHERE id=$1", [user.id]);
   if (!(await checkPassword(password, rows[0]?.pass_hash))) {
-    if (attempts.size > 1000) attempts.clear();
-    attempts.set(user.id, { n: (recent?.n ?? 0) + 1, since: recent?.since ?? Date.now() });
+    attempts.hit(user.id);
     return fail(403, "Mot de passe incorrect");
   }
-  attempts.delete(user.id);
+  attempts.reset(user.id);
   await pool.query("DELETE FROM users WHERE id=$1", [user.id]);
   await removeAllVideos(user.id);
   await closeSession(); // efface le cookie du site (la session, elle, est déjà partie avec le compte)

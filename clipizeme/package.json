@@ -15,8 +15,8 @@
     "start": "next start -H 127.0.0.1 -p 4321",
     "db": "node --env-file=.env scripts/migrate.ts",
     "types": "tsc --noEmit",
-    "test": "node --test tests/domain.test.ts tests/reminders.test.ts",
-    "test:db": "node --env-file=.env --test tests/workspace.test.ts"
+    "test": "node --test tests/domain.test.ts tests/reminders.test.ts tests/limits.test.ts",
+    "test:db": "node --env-file=.env --test tests/workspace.test.ts tests/storage.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

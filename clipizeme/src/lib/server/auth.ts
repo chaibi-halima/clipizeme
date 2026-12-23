@@ -2,12 +2,18 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { pool } from "./db.ts";
+import { concurrency } from "./limits.ts";
 import { source } from "./origins.ts";
 
 const COOKIE = "clipizeme", DAYS = 30;
 /** L'app mobile envoie cet en-tête à la connexion pour recevoir son jeton dans la réponse, au lieu d'un cookie. */
 export const CLIENT_HEADER = "X-Clipizeme-Client";
-const derive = promisify(scrypt) as (password: string, salt: Buffer, size: number) => Promise<Buffer>;
+const scryptAsync = promisify(scrypt) as (password: string, salt: Buffer, size: number) => Promise<Buffer>;
+// Au plus 4 hachages en même temps, 32 en attente : une rafale de connexions ne peut pas saturer le serveur.
+const hashing = concurrency(4, 32);
+const derive = (password: string, salt: Buffer, size: number) => hashing(() => scryptAsync(password, salt, size));
+/** Cookie réservé au https : par défaut en production, sauf COOKIE_SECURE=false (test en http sur l'ordinateur). */
+const secureCookie = () => process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : process.env.NODE_ENV === "production";
 const digest = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function hashPassword(password: string): Promise<string> {
@@ -33,7 +39,7 @@ export async function openSession(userId: string): Promise<{ token?: string }> {
   await pool.query("DELETE FROM sessions WHERE expires_at < now()");
   await pool.query("INSERT INTO sessions VALUES ($1, $2, now() + make_interval(days => $3))", [digest(token), userId, DAYS]);
   if ((await headers()).get(CLIENT_HEADER) === "app") return { token };
-  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.COOKIE_SECURE === "true", path: "/", maxAge: DAYS * 86400 });
+  (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: "lax", secure: secureCookie(), path: "/", maxAge: DAYS * 86400 });
   return {};
 }
 export async function closeSession(): Promise<void> {

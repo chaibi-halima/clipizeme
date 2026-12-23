@@ -45,7 +45,7 @@ export default function Page() {
         </ul>
 
         <h2>Combien de temps</h2>
-        <p>Tant que ton compte existe. Les sessions expirent au bout de 30 jours. Une vidéo retirée d’un contenu est effacée du serveur. Quand tu supprimes ton compte, tout ce qu’il contient est effacé tout de suite et définitivement : collabs, droits, contenus, idées, photos, vidéos et sessions.</p>
+        <p>Tant que ton compte existe. Les sessions expirent au bout de 30 jours. Une vidéo retirée d’un contenu est effacée du serveur aussitôt ; une photo retirée, et les photos et vidéos d’un contenu supprimé, un jour plus tard (le temps de pouvoir annuler). Quand tu supprimes ton compte, tout ce qu’il contient est effacé tout de suite et définitivement : collabs, droits, contenus, idées, photos, vidéos et sessions.</p>
 
         <h2>Tes droits</h2>
         <p>Tu peux à tout moment :</p>

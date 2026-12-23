@@ -6,9 +6,11 @@ import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import type { Video } from "../types.ts";
 import { pool } from "./db.ts";
-import { HttpError } from "./http.ts";
+import { HttpError } from "./errors.ts";
 
 export const MAX_VIDEO = 500 * 1024 * 1024, MAX_CHUNK = 8 * 1024 * 1024;
+/** Place pour les vidéos d'un compte (vidéos terminées, celle qu'on envoie comprise). */
+export const VIDEO_QUOTA = 2 * 1024 * 1024 * 1024;
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/x-matroska"];
 const DIR = resolve(/* turbopackIgnore: true */ process.env.VIDEO_DIR ?? "videos"), LINK_HOURS = 6;
 
@@ -19,6 +21,14 @@ const folder = (userId: string) => join(/* turbopackIgnore: true */ DIR, userId)
 const file = (userId: string, postId: string) => join(/* turbopackIgnore: true */ folder(userId), postId);
 const part = (userId: string, postId: string) => join(/* turbopackIgnore: true */ folder(userId), `${postId}.part`);
 const sizeOf = async (path: string) => (await stat(path).catch(() => null))?.size ?? 0;
+
+/** Refuse un envoi qui ferait dépasser la place du compte (les autres vidéos + celle-ci). */
+async function checkQuota(userId: string, postId: string, size: number): Promise<void> {
+  const { rows } = await pool.query<{ used: number }>(
+    "SELECT coalesce(sum(size), 0)::float8 AS used FROM videos WHERE user_id=$1 AND post_id<>$2", [userId, postId]);
+  if (rows[0]!.used + size > VIDEO_QUOTA)
+    throw new HttpError(413, `Plus de place pour les vidéos : ${VIDEO_QUOTA / 1024 ** 3} Go au plus par compte. Retire d’anciennes vidéos.`);
+}
 
 export async function findVideo(userId: string, postId: string): Promise<Video | null> {
   const { rows } = await pool.query<Video>("SELECT name, type, size::float8 AS size, version::float8 AS version FROM videos WHERE user_id=$1 AND post_id=$2", [userId, postId]);
@@ -34,6 +44,7 @@ export async function receiveChunk(userId: string, postId: string, info: { offse
   if (!VIDEO_TYPES.includes(type)) throw new HttpError(400, "Format de vidéo non pris en charge (MP4, MOV, WebM)");
   if (!(size > 0 && size <= MAX_VIDEO)) throw new HttpError(413, `Vidéo trop lourde : ${MAX_VIDEO / 1024 / 1024} Mo au plus`);
   if (!chunk.length || offset + chunk.length > size) throw new HttpError(400, "Morceau de vidéo invalide");
+  if (offset === 0) await checkQuota(userId, postId, size);
   await mkdir(folder(userId), { recursive: true });
   const path = part(userId, postId);
   if (offset === 0) await truncate(path, 0).catch(() => {}); // nouvel envoi : on repart de zéro
@@ -43,6 +54,8 @@ export async function receiveChunk(userId: string, postId: string, info: { offse
   try { await handle.write(chunk); } finally { await handle.close(); }
   if (offset + chunk.length < size) return { offset: offset + chunk.length };
 
+  // Vérifié à nouveau à la fin : d'autres vidéos du compte ont pu se terminer pendant l'envoi.
+  try { await checkQuota(userId, postId, size); } catch (error) { await rm(path, { force: true }); throw error; }
   await rename(path, file(userId, postId));
   const video: Video = { name: name.slice(0, 200) || "video", type, size, version: Date.now() };
   await pool.query(
