@@ -157,6 +157,19 @@ Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée u
 
     npm run types && npm test && npm run test:db
 
+## Intégration continue (GitHub Actions)
+
+`.github/workflows/ci.yml` se lance à chaque push sur `main`, à chaque pull request, ou à la main (onglet Actions › CI › Run workflow) :
+
+1. **Types, tests et builds** : `npm ci`, `npm run types`, `npm test`, migrations et `npm run test:db` sur une base PostgreSQL 16 temporaire (jamais la vraie), `npm run build`, `npm run build:mobile`, et vérification qu'aucune page n'appelle Google Fonts.
+2. **Image Docker** : construite à chaque fois. Sur `main` seulement, et si tout le reste est passé, elle est publiée sur `ghcr.io/chaibi-halima/clipizeme`, avec les étiquettes `latest` et le début du numéro de commit.
+
+Un échec affiche une croix rouge à côté du commit sur GitHub, et GitHub t'envoie un e-mail. Aucun secret n'est à configurer : la publication utilise le jeton fourni par GitHub au workflow.
+
+Pour récupérer l'image publiée (dépôt privé : connexion avec un jeton GitHub ayant le droit `read:packages`) :
+
+    docker pull ghcr.io/chaibi-halima/clipizeme:latest
+
 ## Sauvegarder et restaurer
 
     scripts/sauvegarde.sh               # sauvegarde maintenant

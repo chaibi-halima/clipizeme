@@ -1,5 +1,7 @@
 # ClipizeMe
 
+[![CI](https://github.com/chaibi-halima/clipizeme/actions/workflows/ci.yml/badge.svg)](https://github.com/chaibi-halima/clipizeme/actions/workflows/ci.yml)
+
 L'outil des créatrices et créateurs de contenu qui travaillent avec des marques : collabs, droits d'usage,
 argent et planning de publications, au même endroit. Application web et app Android.
 
@@ -43,6 +45,8 @@ npm start           # http://localhost:4321
 Dans Docker (app et base) : `docker compose up -d --build app`, puis http://localhost:8080.
 
 En développement : `npm run dev`. Vérifications : `npm run types && npm test && npm run test:db`.
+
+À chaque push, GitHub Actions vérifie les types, les tests (avec une base PostgreSQL temporaire) et les builds web, mobile et Docker ; sur `main`, l'image est publiée sur `ghcr.io/chaibi-halima/clipizeme`.
 
 L'installation détaillée, l'app Android, les visuels du Play Store et la sauvegarde de la base sont décrits dans
 [clipizeme/LISEZ-MOI.md](clipizeme/LISEZ-MOI.md).

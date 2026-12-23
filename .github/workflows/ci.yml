@@ -1,0 +1,120 @@
+# Vérifie chaque push et chaque pull request, puis publie l'image Docker de l'app (push sur main seulement).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+# Un nouveau push sur la même branche annule la vérification précédente, devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Types, tests et builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: clipizeme
+    services:
+      # Base temporaire, créée pour ce job et détruite après : jamais de vraies données ici.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: clipizeme
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: clipizeme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clipizeme -d clipizeme"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: clipizeme/package-lock.json
+
+      - name: Paquets
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript
+        run: npm run types
+
+      - name: Tests rapides
+        run: npm test
+
+      # Les scripts lisent .env (node --env-file) : on en crée un qui pointe vers la base temporaire.
+      - name: Base de test
+        run: |
+          printf 'DATABASE_URL=postgres://clipizeme:ci@127.0.0.1:5432/clipizeme\nCOOKIE_SECURE=false\n' > .env
+          npm run db
+
+      - name: Tests avec la base
+        run: npm run test:db
+
+      - name: Build du site et de l'API
+        run: npm run build
+
+      - name: Build de l'app mobile
+        run: npm run build:mobile
+        env:
+          NEXT_PUBLIC_API_URL: https://clipizeme.fr
+
+      # Engagement des règles de confidentialité : aucune requête vers Google Fonts.
+      - name: Polices embarquées
+        run: |
+          if grep -rlE 'fonts\.googleapis|fonts\.gstatic' build-mobile .next/static; then
+            echo "::error::Une page appelle encore Google Fonts"; exit 1
+          fi
+
+  image:
+    name: Image Docker
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # publier sur ghcr.io avec le jeton du workflow, sans autre secret
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # Publication seulement pour main : une pull request construit l'image sans l'envoyer.
+      - name: Connexion à ghcr.io
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Étiquettes
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=,format=short
+
+      - name: Build (et publication sur main)
+        uses: docker/build-push-action@v7
+        with:
+          context: clipizeme
+          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
