@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, IN_APP, session } from "./api.ts";
 import { Field } from "./ui.tsx";
@@ -35,6 +36,7 @@ export function Login() {
           <button className="button" disabled={busy}>{creating ? "Créer mon compte" : "Me connecter"}</button>
           <button type="button" className="button ghost" onClick={() => { setCreating(!creating); setError(""); }}>{creating ? "J’ai déjà un compte" : "Créer un compte"}</button>
         </form>
+        <p className="muted"><Link href="/confidentialite">Règles de confidentialité</Link></p>
       </section></main>
     </>
   );

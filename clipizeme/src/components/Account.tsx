@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent } from "react";
 import { readExport } from "@/lib/legacy.ts";
@@ -70,6 +71,7 @@ export function Account() {
       {!empty && <p className="muted">L’import d’un fichier se fait depuis un compte vide, pour ne rien écraser.</p>}
 
       <ul className="list"><li><button className="item danger" onClick={logout}><b>Me déconnecter</b></button></li></ul>
+      <p className="muted"><Link href="/confidentialite">Règles de confidentialité</Link></p>
     </section>
   );
 }
