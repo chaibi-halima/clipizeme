@@ -40,6 +40,8 @@ bash installer.sh   # .env, base PostgreSQL dans Docker, dépendances, construct
 npm start           # http://localhost:4321
 ```
 
+Dans Docker (app et base) : `docker compose up -d --build app`, puis http://localhost:8080.
+
 En développement : `npm run dev`. Vérifications : `npm run types && npm test && npm run test:db`.
 
 L'installation détaillée, l'app Android, les visuels du Play Store et la sauvegarde de la base sont décrits dans

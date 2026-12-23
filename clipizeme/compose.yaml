@@ -1,10 +1,13 @@
-# Base PostgreSQL de ClipizeMe dans Docker.
+# ClipizeMe dans Docker : la base PostgreSQL et l'app (site web + API).
 #
-#   docker compose up -d db      démarre la base (elle redémarre ensuite toute seule avec l'ordinateur)
-#   docker compose stop db       l'arrête sans rien effacer
+#   docker compose up -d db              démarre la base seule (pour npm run dev)
+#   docker compose up -d --build app     construit l'image et lance l'app sur http://localhost:8080 (avec la base)
+#   docker compose stop app              arrête l'app, sans rien effacer
+#   docker compose ps                    état des deux
 #
-# Le mot de passe vient de POSTGRES_PASSWORD dans .env, le même que dans DATABASE_URL.
-# La base écoute sur 127.0.0.1:5433, jamais sur le réseau.
+# Les deux redémarrent toutes seules avec l'ordinateur, tant qu'on ne les a pas arrêtées.
+# Les réglages viennent de .env : POSTGRES_PASSWORD (le même mot de passe que DATABASE_URL), et en option
+# COOKIE_SECURE, APP_ORIGINS, VIDEO_SECRET. Rien n'écoute sur le réseau : seulement 127.0.0.1.
 name: clipizeme
 
 services:
@@ -26,3 +29,21 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    image: clipizeme-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # La base est jointe par le réseau interne de Docker (nom « db », port 5432 du conteneur).
+      DATABASE_URL: postgres://clipizeme:${POSTGRES_PASSWORD}@db:5432/clipizeme
+      COOKIE_SECURE: ${COOKIE_SECURE:-false} # true dès que l'app est servie en https
+      APP_ORIGINS: ${APP_ORIGINS:-capacitor://localhost,https://localhost}
+      VIDEO_SECRET: ${VIDEO_SECRET:-}
+    ports:
+      - "127.0.0.1:8080:4321"
+    volumes:
+      # Les mêmes fichiers vidéo que npm run dev : l'utilisateur node du conteneur (1000) est le tien.
+      - ./videos:/app/videos

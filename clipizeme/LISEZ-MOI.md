@@ -46,6 +46,21 @@ Le PostgreSQL d'Ubuntu garde ses données : remettre l'ancien `DATABASE_URL` suf
 
 Arrête d'abord l'ancienne version : elle utilise la même adresse.
 
+### Dans Docker
+
+L'app entière (site web + API) tourne aussi dans un conteneur, à côté de la base : c'est la version « comme en ligne », celle qu'on enverra chez l'hébergeur. Pour développer, `npm run dev` reste plus pratique.
+
+    docker compose up -d --build app   # construit l'image et lance l'app : http://localhost:8080
+    docker compose logs -f app         # ses messages
+    docker compose stop app            # l'arrêter
+
+- Elle utilise **la même base** que `npm run dev` et les mêmes vidéos (`videos/`, partagé avec le conteneur) : tes vraies données.
+- Relance `docker compose up -d --build app` après chaque modification du code : l'image ne se met pas à jour toute seule.
+- L'image (`Dockerfile`) ne contient ni `.env`, ni code source, ni projet Android. Les migrations passent à chaque démarrage, et l'app tourne avec un utilisateur sans droits d'administrateur.
+- Réglages lus dans `.env` : `POSTGRES_PASSWORD`, et en option `COOKIE_SECURE`, `APP_ORIGINS`, `VIDEO_SECRET`.
+- Pour brancher l'app du téléphone dessus plutôt que sur `npm run dev` : `adb reverse tcp:4321 tcp:8080`.
+- Comme la base, elle redémarre avec l'ordinateur tant que tu ne l'as pas arrêtée.
+
 ## App mobile
 
 Les pages sont aussi construites en fichiers statiques, embarqués dans l'app Android (Capacitor). Elles parlent alors au serveur avec un jeton, sans cookie. Tant que l'API n'est pas en ligne, l'app de test parle au serveur de dev de l'ordinateur.

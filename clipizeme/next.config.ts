@@ -12,11 +12,14 @@ const turbopack = { root: import.meta.dirname };
  *   Les routes API sont des fichiers .ts et les pages des .tsx : en ne gardant que .tsx, l'API est laissée de côté.
  */
 const mobile = process.env.BUILD_TARGET === "mobile";
+// Image Docker (Dockerfile) : le serveur et les seuls fichiers dont il a besoin, dans .next/standalone.
+const docker = process.env.BUILD_TARGET === "docker";
 if (mobile && !process.env.NEXT_PUBLIC_API_URL?.startsWith("https://") && !process.env.NEXT_PUBLIC_API_URL?.startsWith("http://"))
   throw new Error("Build mobile : indique l'adresse du serveur, par exemple NEXT_PUBLIC_API_URL=https://clipizeme.fr npm run build:mobile");
 
 const server: NextConfig = {
   turbopack,
+  ...(docker && { output: "standalone" as const }),
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
   headers: async () => [

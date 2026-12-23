@@ -1,0 +1,18 @@
+# Ce qui n'entre jamais dans l'image : secrets, fichiers générés, données des comptes, app mobile.
+.env
+.env.*
+node_modules
+.next
+build-mobile
+videos
+android
+store
+tests
+*.tsbuildinfo
+next-env.d.ts
+Dockerfile
+.dockerignore
+compose.yaml
+installer.sh
+LISEZ-MOI.md
+*.log
