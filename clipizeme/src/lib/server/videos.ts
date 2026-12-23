@@ -10,12 +10,14 @@ import { HttpError } from "./http.ts";
 
 export const MAX_VIDEO = 500 * 1024 * 1024, MAX_CHUNK = 8 * 1024 * 1024;
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/3gpp", "video/x-matroska"];
-const DIR = resolve(process.env.VIDEO_DIR ?? "videos"), LINK_HOURS = 6;
+const DIR = resolve(/* turbopackIgnore: true */ process.env.VIDEO_DIR ?? "videos"), LINK_HOURS = 6;
 
 // Les noms viennent d'uuid déjà validés : aucun chemin ne peut sortir du dossier.
-const folder = (userId: string) => join(DIR, userId);
-const file = (userId: string, postId: string) => join(folder(userId), postId);
-const part = (userId: string, postId: string) => `${file(userId, postId)}.part`;
+// turbopackIgnore : ces chemins ne sont connus qu'à l'exécution. Sans ce commentaire, le build serveur embarque tout
+// le projet (vidéos des comptes et dossier android compris) dans la sortie de chaque route qui importe ce fichier.
+const folder = (userId: string) => join(/* turbopackIgnore: true */ DIR, userId);
+const file = (userId: string, postId: string) => join(/* turbopackIgnore: true */ folder(userId), postId);
+const part = (userId: string, postId: string) => join(/* turbopackIgnore: true */ folder(userId), `${postId}.part`);
 const sizeOf = async (path: string) => (await stat(path).catch(() => null))?.size ?? 0;
 
 export async function findVideo(userId: string, postId: string): Promise<Video | null> {
@@ -79,7 +81,7 @@ export async function streamVideo(request: Request, userId: string, postId: stri
   }
   headers["Content-Length"] = String(end - start + 1);
   if (request.method === "HEAD") return new Response(null, { status, headers });
-  const body = Readable.toWeb(createReadStream(path, { start, end })) as ReadableStream<Uint8Array>;
+  const body = Readable.toWeb(createReadStream(/* turbopackIgnore: true */ path, { start, end })) as ReadableStream<Uint8Array>;
   return new Response(body, { status, headers });
 }
 

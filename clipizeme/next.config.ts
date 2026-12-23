@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants.js";
 
+// Racine du projet pour Turbopack : ce dossier. Sinon Next la cherche en remontant jusqu'à un fichier de verrouillage
+// (package-lock.json, yarn.lock…) et peut tomber sur un fichier sans rapport plus haut dans le dossier personnel.
+const turbopack = { root: import.meta.dirname };
+
 /**
  * Deux builds à partir du même code :
  * - serveur (npm run build) : le site + l'API + la base, comme avant ;
@@ -12,6 +16,7 @@ if (mobile && !process.env.NEXT_PUBLIC_API_URL?.startsWith("https://") && !proce
   throw new Error("Build mobile : indique l'adresse du serveur, par exemple NEXT_PUBLIC_API_URL=https://clipizeme.fr npm run build:mobile");
 
 const server: NextConfig = {
+  turbopack,
   poweredByHeader: false,
   serverExternalPackages: ["pg"],
   headers: async () => [
@@ -26,6 +31,7 @@ const server: NextConfig = {
   ],
 };
 const app: NextConfig = {
+  turbopack,
   output: "export",
   distDir: "build-mobile", // séparé de .next : ne touche ni au serveur de dev ni au build serveur
   pageExtensions: ["tsx"],
