@@ -16,9 +16,9 @@ Le script installe PostgreSQL si besoin, crée la base `clipizeme` avec un mot d
 
 Arrête d'abord l'ancienne version : elle utilise la même adresse.
 
-## App mobile (en préparation)
+## App mobile
 
-Les pages peuvent aussi être construites en fichiers statiques, pour les embarquer dans une app mobile (Capacitor). Elles parlent alors au serveur en ligne avec un jeton, sans cookie.
+Les pages sont aussi construites en fichiers statiques, embarqués dans l'app Android (Capacitor). Elles parlent alors au serveur avec un jeton, sans cookie. Tant que l'API n'est pas en ligne, l'app de test parle au serveur de dev de l'ordinateur.
 
     NEXT_PUBLIC_API_URL=https://ton-serveur.fr npm run build:mobile   # → dossier build-mobile/
 
@@ -36,6 +36,35 @@ Il faut Node 24 (`/snap/bin/node`), Java 21 et le SDK Android (`~/Android/Sdk`, 
     cd android && ./gradlew assembleDebug   # → android/app/build/outputs/apk/debug/app-debug.apk
 
 `android:local` autorise le http non chiffré (réglage de test). `npm run android` avec une adresse en https le retire : relance-le toujours avant de construire une version à publier ou de commiter `android/`.
+
+#### Installer sur un vrai téléphone (débogage sans fil)
+
+L'outil `adb` est dans `~/Android/Sdk/platform-tools` : commence par `export PATH=$HOME/Android/Sdk/platform-tools:$PATH`.
+
+1. Sur le téléphone : Paramètres › Options de développement › **Débogage sans fil**, sur le même Wi‑Fi que l'ordinateur.
+2. La première fois seulement, appaire l'ordinateur : « Associer l'appareil avec un code d'association » donne une adresse et un code, puis :
+
+        adb pair <ip>:<port>        # puis le code affiché sur le téléphone
+
+3. Connecte-toi. Le port change à chaque activation : `adb mdns services` donne l'adresse de la ligne `_adb-tls-connect`.
+
+        adb mdns services
+        adb connect <ip>:<port>
+        adb devices
+
+4. Construis et installe l'app, branchée sur `npm run dev` de l'ordinateur (`adb reverse` fait passer `localhost:4321` du téléphone vers l'ordinateur) :
+
+        adb reverse tcp:4321 tcp:4321
+        NEXT_PUBLIC_API_URL=http://localhost:4321 npm run android
+        (cd android && ./gradlew assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk)
+
+Le serveur de dev doit rester lancé pour que l'app marche. Au premier lancement après une modification, il prépare chaque page d'API : l'ouverture peut prendre quelques secondes.
+
+Si `adb devices` liste deux fois le téléphone (nom `adb-…` et adresse IP), ajoute `-s <ip>:<port>` aux commandes `adb`, ou `export ANDROID_SERIAL=<ip>:<port>`.
+
+Cette version de test modifie `android/app/src/main/AndroidManifest.xml` et crée `res/xml/network_security_config.xml` (ignoré par git). **Avant de commiter**, lance `npx cap sync android` sans `NEXT_PUBLIC_API_URL` pour retirer la ligne ajoutée au manifeste.
+
+#### Icône et image de présentation
 
 L'icône de l'app et l'écran de démarrage sont dessinés en vectoriel dans `android/app/src/main/res/drawable/`. L'icône du Play Store (PNG 512×512) est `store/icon-512.png`. Pour la refaire après avoir modifié `store/icon-512.svg` :
 
@@ -67,15 +96,17 @@ L'image de présentation du Play Store (1024×500) est `store/feature-1024x500.p
 
 ## Reprendre les données de la première version
 
-Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
+Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer un export.
 
 ## Organisation
 
 - `src/app` : pages (`.tsx`) et routes du serveur (`api`, en `.ts`)
-- `src/components` : écrans React ; `store.tsx` garde les données et enregistre les changements
-- `src/lib` : règles métier (seuil de contrat, dépassements, lecture des messages), sans interface
-- `src/lib/server` : base de données, comptes, sessions
-- `db` : tables. Pour les modifier, ajoute un fichier `002_...sql`, puis lance `npm run db`
+- `src/components` : écrans React ; `store.tsx` garde les données et enregistre les changements ; `native.ts` et `videos.ts` : fonctions du téléphone (rappels, vidéo, partage)
+- `src/lib` : règles métier (seuil de contrat, dépassements, lecture des messages, rappels), sans interface
+- `src/lib/server` : base de données, comptes, sessions, fichiers vidéo
+- `db` : tables. Pour les modifier, ajoute le fichier suivant (`003_...sql`, sans toucher aux précédents), puis lance `npm run db`
+- `tests` : tests `node:test` (`npm test` sans base, `npm run test:db` avec PostgreSQL)
+- `android` : projet Android (Capacitor) ; `store` : visuels et textes du Play Store
 
 ## Vérifier
 
@@ -89,4 +120,8 @@ Pour restaurer, charge ce fichier avec `psql` dans une base vide.
 
 ## Avant une mise en ligne
 
-HTTPS avec `COOKIE_SECURE=true`, limite des essais de connexion partagée entre serveurs, récupération du mot de passe par e-mail, suppression du compte, sauvegardes automatiques et relecture de sécurité. Ne partage jamais le fichier `.env`.
+HTTPS avec `COOKIE_SECURE=true`, limite des essais de connexion partagée entre serveurs, récupération du mot de passe par e-mail, sauvegardes automatiques et relecture de sécurité. Ne partage jamais le fichier `.env`.
+
+Déjà en place : suppression du compte (Mon compte › Supprimer mon compte, avec toutes les données et les vidéos) et page publique des règles de confidentialité (`/confidentialite`). Dans `src/app/confidentialite/page.tsx`, remplace d'abord les trois mentions entre crochets : nom de l'éditeur, e-mail de contact, hébergeur et pays.
+
+Pour l'app : construis-la avec l'adresse en https de l'API, puis une version signée (AAB) pour le Play Store. Les textes et visuels de la fiche sont dans `store/`, les réponses au questionnaire « Sécurité des données » dans `store/securite-des-donnees.md`.
