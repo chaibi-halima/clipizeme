@@ -1,2 +1,5 @@
 # Réglages Claude Code propres à cet ordinateur (autorisations accordées au fil des sessions)
 .claude/settings.local.json
+
+# Réglages VS Code de cet ordinateur : les extensions de base de données y enregistrent la connexion, mot de passe compris
+.vscode/
