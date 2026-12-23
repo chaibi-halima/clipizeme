@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Icône Play Store : carré plein (Google arrondit lui-même les coins), même dessin que l'icône Android
+       (android/app/src/main/res/drawable/ic_launcher_foreground.xml), un peu agrandi : Android rogne les bords de l’icône du téléphone, pas Google celle du Store -->
+  <rect width="512" height="512" fill="#1e2a4a"/>
+  <g transform="translate(57.76 91.36) scale(11.2)">
+    <path d="M24.43 8.93A11 11 0 1 0 24.43 23.07A2.75 2.75 0 0 0 20.21 19.54A5.5 5.5 0 1 1 20.21 12.46" fill="none" stroke="#ffc9da" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M27.5 1q.7 3.6 4.3 4.3-3.6.7-4.3 4.3-.7-3.6-4.3-4.3 3.6-.7 4.3-4.3Z" fill="#ffe4c4"/>
+  </g>
+</svg>

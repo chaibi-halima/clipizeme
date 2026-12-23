@@ -37,6 +37,10 @@ Il faut Node 24 (`/snap/bin/node`), Java 21 et le SDK Android (`~/Android/Sdk`, 
 
 `android:local` autorise le http non chiffré (réglage de test). `npm run android` avec une adresse en https le retire : relance-le toujours avant de construire une version à publier ou de commiter `android/`.
 
+L'icône de l'app et l'écran de démarrage sont dessinés en vectoriel dans `android/app/src/main/res/drawable/`. L'icône du Play Store (PNG 512×512) est `store/icon-512.png`. Pour la refaire après avoir modifié `store/icon-512.svg` :
+
+    node -e 'require("sharp")("store/icon-512.svg").png().toFile("store/icon-512.png")'
+
 ## Reprendre les données de la première version
 
 Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
