@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- Image de présentation du Play Store (1024×500). Rendu en PNG : voir LISEZ-MOI.md.
+     Chiffres et noms inventés, comme l'exemple de l'app. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=block">
+<style>
+  :root { --navy: #1e2a4a; --dark: #131b30; --pink: #ffc9da; --rose: #d64b7d; --bisque: #ffe4c4; --muted: #5d6584; --card: #f3f5f9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body { background: radial-gradient(circle at 82% 18%, #2c3b66 0, var(--navy) 46%, var(--dark) 100%); color: #fff; font-family: "Instrument Sans", sans-serif; position: relative; }
+  h1, .word, .big { font-family: "Familjen Grotesk", sans-serif; letter-spacing: -.02em; }
+
+  .left { position: absolute; left: 72px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .word { font-weight: 700; font-size: 46px; } .word em { font-style: normal; color: var(--pink); }
+  h1 { font-weight: 700; font-size: 44px; line-height: 1.08; margin: 34px 0 16px; }
+  p { margin: 0; font-size: 21px; line-height: 1.4; color: #c4cbe2; }
+
+  .cards { position: absolute; right: 64px; top: 0; bottom: 0; width: 380px; }
+  .card { position: absolute; background: #fff; color: var(--dark); border-radius: 18px; padding: 18px 20px; box-shadow: 0 18px 40px #0007; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .tag { display: inline-block; border-radius: 8px; padding: 3px 9px; font-size: 13px; font-weight: 600; }
+
+  .money { left: 30px; top: 58px; width: 330px; transform: rotate(-3deg); }
+  .money .big { font-weight: 700; font-size: 40px; margin: 2px 0 10px; }
+  .flow { display: flex; height: 14px; border-radius: 7px; overflow: hidden; } .flow i { display: block; }
+
+  .post { left: 0; top: 214px; width: 350px; transform: rotate(2deg); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .post b { display: block; font-size: 16px; } .post .tag { background: var(--pink); flex: none; }
+
+  .right { left: 58px; top: 320px; width: 312px; transform: rotate(-1.5deg); }
+  .right b { font-size: 15px; } .right .tag { background: #fde3e6; color: #b3122f; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="logo">
+      <svg width="62" height="62" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M24.43 8.93A11 11 0 1 0 24.43 23.07A2.75 2.75 0 0 0 20.21 19.54A5.5 5.5 0 1 1 20.21 12.46" fill="none" stroke="#ffc9da" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M27.5 1q.7 3.6 4.3 4.3-3.6.7-4.3 4.3-.7-3.6-4.3-4.3 3.6-.7 4.3-4.3Z" fill="#ffe4c4"/>
+      </svg>
+      <span class="word">Clipize<em>Me</em></span>
+    </div>
+    <h1>Tes collabs, tes droits, ton argent.</h1>
+    <p>Et tout ton planning de contenus,<br>au même endroit.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card money">
+      <div class="muted">Il te reste à encaisser</div>
+      <div class="big">4 850 €</div>
+      <div class="flow"><i style="flex:3;background:var(--pink)"></i><i style="flex:2;background:#ffb878"></i><i style="flex:2;background:#ff6f9c"></i><i style="flex:3;background:#6b7aa6"></i></div>
+    </div>
+    <div class="card post">
+      <span><b><span class="dot" style="background:var(--rose)"></span>Trois façons de porter un blazer</b><span class="muted">Reel · demain à 18:00</span></span>
+      <span class="tag">Prêt à poster</span>
+    </div>
+    <div class="card right">
+      <b>Droits d’usage · Maison Lys</b><br>
+      <span class="muted">Instagram · terminés depuis le 2 décembre</span><br>
+      <span class="tag">Encore diffusée après la fin</span>
+    </div>
+  </div>
+</body>
+</html>

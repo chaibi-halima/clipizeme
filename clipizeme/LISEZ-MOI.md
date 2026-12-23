@@ -41,6 +41,10 @@ L'icône de l'app et l'écran de démarrage sont dessinés en vectoriel dans `an
 
     node -e 'require("sharp")("store/icon-512.svg").png().toFile("store/icon-512.png")'
 
+L'image de présentation du Play Store (1024×500) est `store/feature-1024x500.png`, rendue depuis `store/feature-1024x500.html` par Chrome (il faut internet pour les polices) :
+
+    google-chrome --headless=new --hide-scrollbars --user-data-dir="$(mktemp -d)" --window-size=1024,500 --force-device-scale-factor=1 --virtual-time-budget=8000 --screenshot="$PWD/store/feature-1024x500.png" "file://$PWD/store/feature-1024x500.html"
+
 ## Reprendre les données de la première version
 
 Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
