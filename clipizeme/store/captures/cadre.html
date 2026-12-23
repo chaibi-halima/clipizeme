@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Capture du Play Store (1080×1920) : une légende au-dessus d'une capture brute de l'app.
+     cadre.html?n=1 → légende et image n° 1 de la liste ci-dessous. Rendu en PNG : voir LISEZ-MOI.md. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&display=block">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body { background: radial-gradient(circle at 85% 8%, #2c3b66 0, #1e2a4a 42%, #131b30 100%); color: #fff; font-family: "Familjen Grotesk", sans-serif; }
+  h1 { margin: 0; position: absolute; left: 90px; right: 90px; top: 110px; height: 230px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 76px; line-height: 1.08; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: #ffc9da; }
+  .phone { position: absolute; left: 50%; top: 400px; width: 820px; height: 1458px; transform: translateX(-50%); border-radius: 56px; overflow: hidden; border: 12px solid #0b1020; box-shadow: 0 40px 90px #000a; background: #fff; }
+  .phone img { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <h1><span id="title"></span></h1>
+  <div class="phone"><img id="shot" alt=""></div>
+  <script>
+    // [image brute, début de la légende, fin en rose]
+    const CAPTURES = [
+      ["1-accueil", "Vois tout de suite", "ce qu’il te reste à encaisser"],
+      ["2-droits", "Repère les pubs diffusées", "après la fin de tes droits"],
+      ["3-collabs", "Suis chaque collab,", "de la demande à la facture"],
+      ["4-contenus-calendrier", "Planifie tes contenus", "sur tous tes réseaux"],
+      ["5-contenus-production", "Fais avancer chaque contenu", "d’un simple glisser"],
+      ["6-a-traiter", "Ne rate plus", "une relance ni un paiement"],
+      ["7-argent", "Sache quand un contrat", "devient obligatoire"],
+    ];
+    const [image, start, end] = CAPTURES[Number(new URLSearchParams(location.search).get("n") ?? 1) - 1];
+    document.getElementById("shot").src = `brut/${image}.png`;
+    const title = document.getElementById("title");
+    title.append(`${start} `, Object.assign(document.createElement("em"), { textContent: end }));
+  </script>
+</body>
+</html>

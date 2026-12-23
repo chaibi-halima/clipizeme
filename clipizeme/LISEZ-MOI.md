@@ -45,6 +45,26 @@ L'image de présentation du Play Store (1024×500) est `store/feature-1024x500.p
 
     google-chrome --headless=new --hide-scrollbars --user-data-dir="$(mktemp -d)" --window-size=1024,500 --force-device-scale-factor=1 --virtual-time-budget=8000 --screenshot="$PWD/store/feature-1024x500.png" "file://$PWD/store/feature-1024x500.html"
 
+#### Captures du Play Store
+
+`store/captures/` contient les 7 captures à publier (1080×1920) : une légende au-dessus d'une capture brute de `store/captures/brut/`. Les légendes sont dans `store/captures/cadre.html`. Pour les refaire :
+
+1. Lance `scripts/test-mode-app.sh 4410` et, dans la copie temporaire, ajoute `devIndicators: false,` dans `next.config.ts` (sinon la bulle « N » du serveur de dev apparaît sur les captures).
+2. Crée un compte de test (ex. « Léa ») par l'API et garde son jeton :
+
+        curl -X POST http://localhost:4410/api/register -H "Content-Type: application/json" -H "X-Clipizeme-Client: app" -H "Origin: http://127.0.0.1:4410" -d '{"name":"Léa","password":"…"}'
+
+3. Prends les captures brutes, avec les données d'exemple (`--sample` les charge sur le compte) :
+
+        google-chrome --headless=new --hide-scrollbars --user-data-dir="$(mktemp -d)" --remote-debugging-port=9444 about:blank &
+        node store/captures/captures.mjs 9444 http://127.0.0.1:4410 <jeton> /tmp/brut --sample / /droits/ /collabs/ /contenus/calendrier/ "/contenus/production/#.board|128" /a-traiter/ /argent/
+
+4. Copie-les dans `store/captures/brut/` sous les noms `1-accueil.png`… `7-argent.png`, puis ajoute les légendes :
+
+        cd store/captures && for n in 1 2 3 4 5 6 7; do google-chrome --headless=new --hide-scrollbars --user-data-dir="$(mktemp -d)" --window-size=1080,1920 --force-device-scale-factor=1 --virtual-time-budget=8000 --screenshot="$PWD/$(ls brut | grep "^$n-")" "file://$PWD/cadre.html?n=$n"; done
+
+5. Supprime le compte de test.
+
 ## Reprendre les données de la première version
 
 Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée un compte, puis Mon compte > Importer.
