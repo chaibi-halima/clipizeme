@@ -65,7 +65,7 @@ export default function Page() {
         <p>Mots de passe et jetons gardés sous forme d’empreinte, échanges chiffrés, liens vers les vidéos signés et valables quelques heures seulement, et chaque compte ne voit que ses propres données.</p>
 
         <h2>Âge</h2>
-        <p>ClipizeMe s’adresse aux personnes de 15 ans et plus.</p>
+        <p>ClipizeMe s’adresse aux personnes de 16 ans et plus.</p>
 
         <h2>Changements</h2>
         <p>Si ces règles changent, la nouvelle version est publiée sur cette page, avec sa date.</p>

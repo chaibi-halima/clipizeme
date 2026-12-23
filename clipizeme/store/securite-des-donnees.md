@@ -49,7 +49,6 @@ Pour chaque type : collecté **oui**, partagé **non**, traité de façon éphé
 
 - **Aucun service tiers** : ni statistiques, ni publicité, ni suivi des plantages, et les polices sont embarquées dans l'app
   (`next/font`, téléchargées à la construction) : le téléphone ne contacte que le serveur ClipizeMe.
-- **Public cible** (autre questionnaire, « Public cible et contenu ») : la page de confidentialité indique 15 ans et plus.
-  Choisis des tranches d'âge à partir de 16 ans (16-17 ans, 18 ans et plus) pour rester hors du programme « Familles » ;
-  si tu choisis ces tranches, passe aussi la page à « 16 ans et plus » pour que les deux disent la même chose.
+- **Public cible** (autre questionnaire, « Public cible et contenu ») : coche les tranches **16-17 ans** et **18 ans et plus**,
+  comme la page de confidentialité (« 16 ans et plus ») ; aucune tranche plus jeune, pour rester hors du programme « Familles ».
 - **Examen de sécurité indépendant** (MASA) : non.
