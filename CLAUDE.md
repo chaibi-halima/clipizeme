@@ -10,6 +10,8 @@ Réponds toujours en français.
 - `npm run dev` : serveur de dev sur http://127.0.0.1:4321 (souvent déjà lancé par l'utilisatrice : ne pas le relancer)
 - `npm run types` : TypeScript ; `npm test` : tests rapides (`node:test`) ; `npm run test:db` : tests avec PostgreSQL
 - `npm run db` : applique les migrations de `db/` ; `npm run build` ; `npm run build:mobile` (export statique de l'app)
+- Base : PostgreSQL 16 dans Docker (`compose.yaml`, `127.0.0.1:5433`, données dans `~/clipizeme-data/postgres`) ; `docker compose ps`, `docker compose exec db psql -U clipizeme`
+- `scripts/sauvegarde.sh` : sauvegarde de la base et des vidéos (lancée chaque nuit par un minuteur systemd)
 - `scripts/test-mode-app.sh <port>` : copie temporaire en mode app, pour tester sans toucher au serveur de dev
 
 ## Stack

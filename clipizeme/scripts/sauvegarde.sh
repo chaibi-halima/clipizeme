@@ -65,8 +65,13 @@ set -a; . ./.env; set +a
 nom="clipizeme-$(date +%Y-%m-%d-%H%M).sql.gz"
 tmp="$DEST/.$nom.part"
 trap 'rm -f "$tmp"' EXIT
-if ! pg_dump --no-owner "$DATABASE_URL" | gzip -9 > "$tmp" || ! gzip -t "$tmp"; then
-  alerte "pg_dump n'a pas pu lire la base (PostgreSQL est-il lancé ?)"
+# pg_dump de l'ordinateur s'il est installé (paquet postgresql-client), sinon celui du conteneur de compose.yaml.
+dump() {
+  if command -v pg_dump >/dev/null; then pg_dump --no-owner "$DATABASE_URL"
+  else docker compose exec -T db pg_dump --no-owner -U clipizeme clipizeme; fi
+}
+if ! dump | gzip -9 > "$tmp" || ! gzip -t "$tmp"; then
+  alerte "pg_dump n'a pas pu lire la base (la base Docker est-elle lancée ? docker compose up -d db)"
   exit 1
 fi
 mv "$tmp" "$DEST/$nom"

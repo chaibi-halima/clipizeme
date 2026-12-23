@@ -1,13 +1,43 @@
 # ClipizeMe
 
-React 19, TypeScript, Next.js 16 et PostgreSQL.
+React 19, TypeScript, Next.js 16 et PostgreSQL (dans Docker).
 
 ## Installer sur Ubuntu
+
+Il faut Node.js 24 et Docker ([installer Docker](https://docs.docker.com/engine/install/ubuntu/), puis `sudo usermod -aG docker $USER` et rouvre ta session).
 
     sudo snap install node --classic --channel=24/stable
     bash installer.sh
 
-Le script installe PostgreSQL si besoin, crée la base `clipizeme` avec un mot de passe aléatoire (dans `.env`), puis construit l'app.
+Le script crée `.env` avec un mot de passe aléatoire, démarre la base PostgreSQL dans Docker (`compose.yaml`), crée les tables, puis construit l'app.
+
+## Base de données
+
+La base tourne dans un conteneur Docker (PostgreSQL 16), sur `127.0.0.1:5433`, jamais sur le réseau. Elle redémarre toute seule avec l'ordinateur.
+
+    docker compose ps            # état de la base
+    docker compose up -d db      # la démarrer
+    docker compose stop db       # l'arrêter, sans rien effacer
+    docker compose logs db       # ses messages
+
+Ses données sont dans `~/clipizeme-data/postgres` (ou `CLIPIZEME_DB_DIR`), pas dans un volume Docker : même `docker compose down -v` ne les efface pas. Ne supprime pas ce dossier.
+
+Pour l'ouvrir dans VS Code (extension Database Client ou SQLTools) : hôte `127.0.0.1`, port `5433`, utilisateur et base `clipizeme`, mot de passe : `POSTGRES_PASSWORD` dans `.env`. Ou en ligne de commande :
+
+    docker compose exec db psql -U clipizeme
+
+### Passer la base dans Docker (installation d'avant, sur le PostgreSQL d'Ubuntu)
+
+1. Arrête `npm run dev`, `npm start` et toute copie en mode app : plus rien ne doit écrire dans la base.
+2. Fais une sauvegarde : `scripts/sauvegarde.sh`.
+3. Ajoute dans `.env` la ligne `POSTGRES_PASSWORD=` suivie du mot de passe de `DATABASE_URL`, puis démarre la base : `docker compose up -d --wait db`.
+4. Charge la sauvegarde dans la base Docker :
+
+        gunzip -c ~/Documents/sauvegardes/clipizeme-AAAA-MM-JJ-HHMM.sql.gz | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 --single-transaction -U clipizeme
+
+5. Dans `DATABASE_URL`, mets `clipizeme` comme utilisateur et comme base, et `5433` comme port. Vérifie avec `npm run test:db`, puis relance l'app.
+
+Le PostgreSQL d'Ubuntu garde ses données : remettre l'ancien `DATABASE_URL` suffit pour revenir en arrière. Quand tout marche depuis quelques jours, tu peux l'arrêter (`sudo systemctl disable --now postgresql`).
 
 ## Utiliser
 
@@ -128,13 +158,15 @@ Les copies vont dans `~/Documents/sauvegardes` (ou `SAUVEGARDE_DIR`), lisibles p
     systemctl --user list-timers clipizeme-sauvegarde.timer
     journalctl --user -u clipizeme-sauvegarde.service
 
-En cas d'échec (PostgreSQL arrêté, `.env` absent), une notification s'affiche sur le bureau.
+En cas d'échec (base Docker arrêtée, `.env` absent), une notification s'affiche sur le bureau. Le script utilise le `pg_dump` de l'ordinateur s'il est installé (paquet `postgresql-client`, version 16 ou plus), sinon celui du conteneur.
 
 Les copies sont sur le même disque que la base : elles protègent d'une erreur, pas d'une panne du disque. Copie de temps en temps `~/Documents/sauvegardes` sur une clé ou un disque externe.
 
-Pour restaurer, charge une copie dans une base vide, puis remets les vidéos dans `videos/` :
+Pour restaurer : arrête l'app, vide la base, charge une copie, puis remets les vidéos dans `videos/`. **Vider la base efface tout ce qu'elle contient** : fais d'abord une sauvegarde de l'état actuel.
 
-    gunzip -c ~/Documents/sauvegardes/clipizeme-AAAA-MM-JJ-HHMM.sql.gz | psql "postgres://…/base_vide"
+    scripts/sauvegarde.sh
+    docker compose exec -T db psql -U clipizeme -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+    gunzip -c ~/Documents/sauvegardes/clipizeme-AAAA-MM-JJ-HHMM.sql.gz | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 --single-transaction -U clipizeme
     rsync -a ~/Documents/sauvegardes/videos/ videos/
 
 ## Avant une mise en ligne

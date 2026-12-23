@@ -1,0 +1,28 @@
+# Base PostgreSQL de ClipizeMe dans Docker.
+#
+#   docker compose up -d db      démarre la base (elle redémarre ensuite toute seule avec l'ordinateur)
+#   docker compose stop db       l'arrête sans rien effacer
+#
+# Le mot de passe vient de POSTGRES_PASSWORD dans .env, le même que dans DATABASE_URL.
+# La base écoute sur 127.0.0.1:5433, jamais sur le réseau.
+name: clipizeme
+
+services:
+  db:
+    image: postgres:16-alpine # même version majeure que pg_dump d'Ubuntu, utilisé par scripts/sauvegarde.sh
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: clipizeme
+      POSTGRES_DB: clipizeme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ajoute POSTGRES_PASSWORD dans .env (le mot de passe de DATABASE_URL)}
+    ports:
+      - "127.0.0.1:5433:5432" # pour npm run dev, les sauvegardes et VS Code (5432 reste au PostgreSQL d'Ubuntu)
+    volumes:
+      # Un dossier de l'ordinateur, pas un volume Docker : `docker compose down -v` ne peut pas l'effacer.
+      - ${CLIPIZEME_DB_DIR:-${HOME}/clipizeme-data/postgres}:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clipizeme -d clipizeme"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+

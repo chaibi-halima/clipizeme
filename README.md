@@ -24,7 +24,7 @@ argent et planning de publications, au même endroit. Application web et app And
 | | |
 |---|---|
 | Interface | React 19, TypeScript strict, Next.js 16 (App Router, Turbopack) |
-| Serveur | Routes API Next.js, PostgreSQL (`pg`), validation zod, sessions par cookie httpOnly (web) ou jeton (app) |
+| Serveur | Routes API Next.js, PostgreSQL 16 dans Docker (`compose.yaml`), validation zod, sessions par cookie httpOnly (web) ou jeton (app) |
 | Mobile | Capacitor 9 : l'interface est exportée en fichiers statiques dans l'app Android et appelle l'API à distance ; plugin natif pour filmer |
 | Tests | `node:test` sur la logique métier et sur l'accès à la base (cloisonnement entre comptes) |
 
@@ -32,11 +32,11 @@ Pas de service tiers : polices embarquées, aucune mesure d'audience, aucune pub
 
 ## Démarrer
 
-Sur Ubuntu, avec Node.js 24 :
+Sur Ubuntu, avec Node.js 24 et Docker :
 
 ```sh
 cd clipizeme
-bash installer.sh   # PostgreSQL, base, .env, dépendances, construction
+bash installer.sh   # .env, base PostgreSQL dans Docker, dépendances, construction
 npm start           # http://localhost:4321
 ```
 
