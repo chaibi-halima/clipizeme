@@ -6,9 +6,10 @@ import { Field } from "./ui.tsx";
 import Logo from "./Logo.tsx";
 
 export function Login() {
-  const [creating, setCreating] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false), [error, setError] = useState(""), [busy, setBusy] = useState(false), [deleted, setDeleted] = useState(false);
   // Déjà connecté : direction l'accueil. Dans l'app, sans jeton, inutile de demander au serveur.
   useEffect(() => {
+    if (location.search.includes("compte-supprime")) { setDeleted(true); history.replaceState(null, "", location.pathname); return; }
     if (!IN_APP || session.get()) api("/api/workspace", "GET").then(() => location.replace("/"), () => {});
   }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -28,6 +29,7 @@ export function Login() {
     <>
       <header className="top"><div className="wrap"><Logo /><h1>Tes collabs, tes droits, ton argent</h1></div></header>
       <main className="wrap"><section style={{ maxWidth: 420 }} className="stack">
+        {deleted && <p className="note" role="status">Ton compte et toutes ses données ont été supprimés.</p>}
         <h2>{creating ? "Créer un compte" : "Se connecter"}</h2>
         <form className="stack" method="post" onSubmit={submit}>
           <Field label="Nom"><input name="name" autoComplete="username" required minLength={2} maxLength={60} /></Field>

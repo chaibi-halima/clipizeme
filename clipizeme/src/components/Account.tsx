@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { readExport } from "@/lib/legacy.ts";
 import { sampleWorkspace } from "@/lib/sample.ts";
-import { api, apiBlob, IN_APP, session } from "./api.ts";
-import { disableReminders, enableReminders, remindersOn, shareFile } from "./native.ts";
+import { api, apiBlob, ApiError, IN_APP, session } from "./api.ts";
+import { disableReminders, discardPendingVideo, enableReminders, remindersOn, shareFile } from "./native.ts";
 import { useStore } from "./store.tsx";
-import { firstName } from "./ui.tsx";
+import { Field, firstName, Sheet } from "./ui.tsx";
 
 /** Onglet « Compte » : profil, export, import et déconnexion. */
 export function Account() {
-  const { ws, name, commit, flush, notify } = useStore(), router = useRouter(), file = useRef<HTMLInputElement>(null);
+  const { ws, name, commit, flush, notify, open } = useStore(), router = useRouter(), file = useRef<HTMLInputElement>(null);
   const [reminding, setReminding] = useState(remindersOn);
   const empty = !ws.deals.length && !ws.rights.length && !ws.posts.length && !ws.ideas.length;
   async function logout() {
@@ -71,7 +71,39 @@ export function Account() {
       {!empty && <p className="muted">L’import d’un fichier se fait depuis un compte vide, pour ne rien écraser.</p>}
 
       <ul className="list"><li><button className="item danger" onClick={logout}><b>Me déconnecter</b></button></li></ul>
-      <p className="muted"><Link href="/confidentialite">Règles de confidentialité</Link></p>
+      <p className="muted"><Link href="/confidentialite">Règles de confidentialité</Link> · <button className="link danger" onClick={() => open(<DeleteAccount onExport={download} />)}>Supprimer mon compte</button></p>
     </section>
+  );
+}
+
+/** Suppression définitive du compte, confirmée par le mot de passe. */
+function DeleteAccount({ onExport }: { onExport: () => void }) {
+  const { name } = useStore(), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const password = new FormData(event.currentTarget).get("password");
+    setBusy(true); setError("");
+    try {
+      await api("/api/account", "DELETE", { password });
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "La suppression a échoué. Vérifie ta connexion et réessaie.");
+      return setBusy(false);
+    }
+    // Le compte n'existe plus : on nettoie aussi ce téléphone (rappels programmés, vidéo filmée en attente).
+    if (IN_APP) await Promise.allSettled([disableReminders(), discardPendingVideo()]);
+    localStorage.removeItem("clipizeme.reminders.sent");
+    session.clear();
+    location.assign("/connexion?compte-supprime");
+  }
+  return (
+    <Sheet title="Supprimer mon compte">
+      <form className="stack" onSubmit={submit}>
+        <p>Ton compte <b>{name}</b> et tout ce qu’il contient seront effacés <b>définitivement</b> : collabs, droits, contenus, idées, abonnés, tarifs, photos et vidéos. Personne ne pourra les récupérer.</p>
+        <p className="muted">Pour les garder, <button type="button" className="link" onClick={onExport}>exporte tes données</button> avant.</p>
+        <Field label="Ton mot de passe, pour confirmer"><input name="password" type="password" autoComplete="current-password" required /></Field>
+        {error && <p className="danger" role="alert">{error}</p>}
+        <button className="button destroy" disabled={busy}>{busy ? "Suppression…" : "Supprimer définitivement mon compte"}</button>
+      </form>
+    </Sheet>
   );
 }

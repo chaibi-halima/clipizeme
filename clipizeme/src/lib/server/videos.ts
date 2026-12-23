@@ -55,6 +55,11 @@ export async function removeVideo(userId: string, postId: string): Promise<void>
   await Promise.all([rm(file(userId, postId), { force: true }), rm(part(userId, postId), { force: true })]);
 }
 
+/** Efface tous les fichiers vidéo d'un compte (suppression du compte ; la base, elle, efface ses lignes en cascade). */
+export async function removeAllVideos(userId: string): Promise<void> {
+  await rm(folder(userId), { recursive: true, force: true });
+}
+
 /** Envoie la vidéo, en entier ou par plage (Range) : la lecture démarre sans tout télécharger. */
 export async function streamVideo(request: Request, userId: string, postId: string, download: boolean): Promise<Response> {
   const video = await findVideo(userId, postId), path = file(userId, postId), size = await sizeOf(path);

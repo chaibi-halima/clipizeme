@@ -46,17 +46,21 @@ export default function Page() {
         </ul>
 
         <h2>Combien de temps</h2>
-        <p>Tant que ton compte existe. Les sessions expirent au bout de 30 jours. Une vidéo retirée d’un contenu est effacée du serveur. Quand ton compte est supprimé, tout ce qu’il contient est effacé : collabs, contenus, photos, vidéos et sessions.</p>
+        <p>Tant que ton compte existe. Les sessions expirent au bout de 30 jours. Une vidéo retirée d’un contenu est effacée du serveur. Quand tu supprimes ton compte, tout ce qu’il contient est effacé tout de suite et définitivement : collabs, droits, contenus, idées, photos, vidéos et sessions.</p>
 
         <h2>Tes droits</h2>
         <p>Tu peux à tout moment :</p>
         <ul>
           <li><b>récupérer toutes tes données</b> : Mon compte › Exporter mes données (un fichier que tu peux réimporter, droits d’accès et de portabilité) ;</li>
           <li><b>les corriger</b> directement dans l’app ;</li>
-          <li><b>les effacer</b>, en tout ou en partie, et <b>supprimer ton compte</b> : écris à {CONTACT} depuis l’app ou ailleurs, en indiquant le nom de ton compte ; c’est fait sous 30 jours au plus ;</li>
-          <li>t’opposer à un traitement ou en demander la limitation, à la même adresse.</li>
+          <li><b>les effacer</b>, en tout ou en partie, directement dans l’app ;</li>
+          <li>t’opposer à un traitement ou en demander la limitation, en écrivant à {CONTACT}.</li>
         </ul>
         <p>Si tu estimes que tes droits ne sont pas respectés, tu peux saisir la CNIL (cnil.fr).</p>
+
+        <h2 id="supprimer">Supprimer ton compte</h2>
+        <p>Dans l’app ou sur le site : <b>Mon compte › Supprimer mon compte</b>, puis confirme avec ton mot de passe. Ton compte et toutes ses données sont effacés aussitôt, sans retour possible : pense à exporter tes données avant si tu veux les garder.</p>
+        <p>Si tu n’as plus accès à ton compte (mot de passe oublié, app désinstallée), écris à <b>{CONTACT}</b> en indiquant le nom de ton compte : il est supprimé sous 30 jours au plus.</p>
 
         <h2>Sécurité</h2>
         <p>Mots de passe et jetons gardés sous forme d’empreinte, échanges chiffrés, liens vers les vidéos signés et valables quelques heures seulement, et chaque compte ne voit que ses propres données.</p>
