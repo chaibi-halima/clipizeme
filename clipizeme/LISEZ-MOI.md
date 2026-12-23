@@ -114,9 +114,28 @@ Dans l'ancienne : Mon compte > Exporter mes données. Dans la nouvelle : crée u
 
 ## Sauvegarder et restaurer
 
-    (set -a; . ./.env; pg_dump "$DATABASE_URL" > sauvegarde.sql)
+    scripts/sauvegarde.sh               # sauvegarde maintenant
+    scripts/sauvegarde.sh --installer   # puis chaque jour, automatiquement
+    scripts/sauvegarde.sh --retirer     # arrête les sauvegardes automatiques
 
-Pour restaurer, charge ce fichier avec `psql` dans une base vide.
+Les copies vont dans `~/Documents/sauvegardes` (ou `SAUVEGARDE_DIR`), lisibles par toi seule :
+
+- la base, compressée : `clipizeme-AAAA-MM-JJ-HHMM.sql.gz`. Les 30 plus récentes sont gardées (`SAUVEGARDE_GARDER`) ;
+- les vidéos, dans `videos/`. Rien n'y est effacé, pour qu'une vieille copie de la base retrouve encore ses vidéos.
+
+`--installer` crée un minuteur systemd de l'utilisateur, qui se lance chaque jour à minuit. Si l'ordinateur était éteint, il se lance au démarrage suivant. Pour le suivre :
+
+    systemctl --user list-timers clipizeme-sauvegarde.timer
+    journalctl --user -u clipizeme-sauvegarde.service
+
+En cas d'échec (PostgreSQL arrêté, `.env` absent), une notification s'affiche sur le bureau.
+
+Les copies sont sur le même disque que la base : elles protègent d'une erreur, pas d'une panne du disque. Copie de temps en temps `~/Documents/sauvegardes` sur une clé ou un disque externe.
+
+Pour restaurer, charge une copie dans une base vide, puis remets les vidéos dans `videos/` :
+
+    gunzip -c ~/Documents/sauvegardes/clipizeme-AAAA-MM-JJ-HHMM.sql.gz | psql "postgres://…/base_vide"
+    rsync -a ~/Documents/sauvegardes/videos/ videos/
 
 ## Avant une mise en ligne
 
